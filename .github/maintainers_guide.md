@@ -122,6 +122,16 @@ New versions are released when the release PR created from changesets is merged:
 
 4. **Confirm the release**: Your changes are now live on <https://raw.githubusercontent.com/slackapi/manifest-schema/main/manifest.schema.json> and the `$ref` URLs resolve at the new tag.
 
+If the release workflow fails, the `$ref` URLs on `main` stay broken until the tag exists. Re-run the failed [Release workflow](https://github.com/slackapi/manifest-schema/actions/workflows/release.yml) first. If it still fails, tag the release commit on `main` by hand:
+
+```bash
+git fetch origin main
+git tag -a v1.2.3 <release-commit-sha> -m "v1.2.3"
+git push origin v1.2.3
+```
+
+Then [draft a release](https://github.com/slackapi/manifest-schema/releases/new) for that tag with its `CHANGELOG` entry.
+
 ## Everything else
 
 When in doubt, find the other maintainers and ask.
