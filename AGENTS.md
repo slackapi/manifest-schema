@@ -33,7 +33,7 @@ The root `manifest.schema.json` is a version router — it uses `oneOf` to dispa
 
 Versioned schemas live in `schemas/` (e.g., `manifest.schema.1.0.0.json`, `manifest.schema.2.0.0.json`). These are self-contained files with inline `definitions` — no external `$ref` beyond the version routing in the root schema.
 
-Tests validate manifests against the schema using `jsonschema.validate()`. Each version has `manifest.valid.json` and `manifest.invalid.json` fixtures under `tests/manifests/v{1,2}/`.
+Tests validate manifests against the schema using `jsonschema.validate()` with the registry from `tests/utils.py`, which resolves the `$ref` URLs at the `package.json` version from the local `schemas/` files, so tests pass before that tag exists. Each version has `manifest.valid.json` and `manifest.invalid.json` fixtures under `tests/manifests/v{1,2}/`.
 
 ## Style
 
