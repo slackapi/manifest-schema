@@ -6,23 +6,17 @@ from pathlib import Path
 logger = logging.getLogger(Path(__file__).stem)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-
-# package.json (committed at the repo root) is the version source of truth; changesets
-# bumps it, then this script points the schema $ref URLs at the matching release tag.
 PACKAGE_JSON_PATH = REPO_ROOT / "package.json"
 MANIFEST_SCHEMA_PATH = REPO_ROOT / "manifest.schema.json"
-
 SCHEMA_REF_TAG = re.compile(r"manifest-schema/v\d+\.\d+\.\d+/")
 
 
 def read_version(package_path: Path) -> str:
-    """Return the ``version`` field from ``package.json``."""
     version: str = json.loads(package_path.read_text())["version"]
     return version
 
 
 def write_schema_refs(schema_path: Path, version: str) -> None:
-    """Point every versioned ``$ref`` URL of a schema at the release tag for ``version``."""
     tag = f"v{version}"
     schema, count = SCHEMA_REF_TAG.subn(f"manifest-schema/{tag}/", schema_path.read_text())
     if count == 0:
