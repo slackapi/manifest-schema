@@ -8,7 +8,7 @@ logger = logging.getLogger(Path(__file__).stem)
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PACKAGE_JSON_PATH = REPO_ROOT / "package.json"
 MANIFEST_SCHEMA_PATH = REPO_ROOT / "manifest.schema.json"
-SCHEMA_REF_TAG = re.compile(r"manifest-schema/v\d+\.\d+\.\d+/")
+SCHEMA_REF_TAG = re.compile(r"manifest-schema/v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/")
 
 
 def read_version(package_path: Path) -> str:
