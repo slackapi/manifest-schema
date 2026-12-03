@@ -88,6 +88,7 @@ This project uses [Changesets](https://github.com/changesets/changesets) to trac
 Each changeset describes a change to the schema and its [semantic version](http://semver.org/) impact, and a new changeset should be added when updating the schema with some change that affects consumers:
 
 ```bash
+npm ci
 npx changeset add
 ```
 
