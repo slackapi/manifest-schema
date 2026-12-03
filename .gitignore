@@ -47,3 +47,7 @@ logs/
 .python-version
 pip
 .mypy_cache/
+
+# node
+node_modules/
+package-lock.json

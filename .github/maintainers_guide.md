@@ -79,15 +79,47 @@ Once you installed all the required dependencies, you can use the following one.
 ./scripts/test.sh
 ```
 
-## Production Deployment
+## Versioning
+
+### Updating Changesets
+
+This project uses [Changesets](https://github.com/changesets/changesets) to track changes and automate releases.
+
+Each changeset describes a change to the schema and its [semantic version](http://semver.org/) impact, and a new changeset should be added when updating the schema with some change that affects consumers:
+
+```bash
+npx changeset add
+```
+
+Alternatively, hand-write a file named `.changeset/<anything>.md`, with this format:
+
+```md
+---
+"manifest-schema": minor
+---
+
+Add the user_connections feature to the manifest schema
+```
+
+The frontmatter key is always `"manifest-schema"`; the value is the [semantic version](http://semver.org/) bump level, like `patch`, `minor`, or `major`. The body becomes the changelog entry, so write it for a reader of the release notes.
+
+Updates to documentation, tests, or CI might not require new entries.
+
+When a PR containing changesets is merged to `main`, a different PR is opened or updated using [changesets/action](https://github.com/changesets/action) which consumes the pending changesets, bumps the version in `package.json`, updates the `CHANGELOG`, and points the `$ref` URLs of `manifest.schema.json` at the next release tag in preparation to release.
+
+### Releases
 
 > Note: The [`manifest.schema.json`](https://github.com/slackapi/manifest-schema/blob/main/manifest.schema.json) file on the `main` branch is production!
 
-When it's time to release find the [release candidate PR](https://github.com/slackapi/manifest-schema/pulls?q=is%3Apr+label%3Arelease+is%3Aopen) with generated changes.
+New versions are released when the release PR created from changesets is merged:
 
-Ensure the PRs of [commits](https://github.com/slackapi/manifest-schema/commits/main) since the [most recent tag](https://github.com/slackapi/manifest-schema/tags) have the correct [semantic version](http://semver.org/) labels and match the proposed version.
+1. **Check GitHub**: Check if issues or pull requests are still open and either decide to postpone the release or save those changes for a future update.
 
-Approve and merge these changes to publish the next release.
+2. **Review the release PR**: Verify that the version bump matches expectations, the `$ref` URLs of `manifest.schema.json` point at the next release tag, `CHANGELOG` entries are clear, and CI checks pass.
+
+3. **Approve and merge**: Merge the release PR after getting an approval from at least one maintainer. The release workflow then creates the `v<version>` tag and a GitHub release for it.
+
+4. **Confirm the release**: Your changes are now live on <https://raw.githubusercontent.com/slackapi/manifest-schema/main/manifest.schema.json> and the `$ref` URLs resolve at the new tag.
 
 ## Everything else
 
