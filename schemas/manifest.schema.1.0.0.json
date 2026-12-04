@@ -493,7 +493,7 @@
     },
     "app-manifests.v1.features.user_connections": {
       "type": "object",
-      "description": "Settings for apps that use standardized app authentication, where Slack renders a Connect button that sends users to the app's provider to connect their account. The app must also subscribe to the user_connection and user_connection_status_requested bot events.",
+      "description": "Settings for apps that use standardized app authentication, where Slack renders a Connect button that sends users to the app's provider to connect their account. The app must also subscribe to the user_connection and user_connection_status_requested bot events, and receive interactivity at a Request URL or over Socket Mode.",
       "required": ["is_enabled", "auth_hosts"],
       "additionalProperties": false,
       "properties": {
@@ -503,7 +503,7 @@
         },
         "auth_hosts": {
           "type": "array",
-          "description": "The hosts, without a scheme, that a provider's auth_url and disconnect_url may use. Subdomains of a listed host are also allowed. Registrable domains only: bare top-level domains and public suffixes such as co.uk are rejected.",
+          "description": "The hosts, without a scheme, that a provider's auth_url and disconnect_url may use. Subdomains of a listed host are also allowed. Registrable domains only: Slack rejects bare top-level domains and public suffixes such as co.uk, which this schema doesn't check.",
           "minItems": 1,
           "maxItems": 25,
           "items": {
