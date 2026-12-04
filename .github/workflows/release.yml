@@ -20,6 +20,10 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      message: ${{ steps.release.outputs.message }}
+      published: ${{ steps.changesets.outputs.published }}
+      url: ${{ steps.release.outputs.url }}
     permissions:
       contents: read
     steps:
@@ -90,3 +94,32 @@ jobs:
             fi
           done
           gh pr edit "$PR_NUMBER" "${args[@]}"
+      - name: Get publication details
+        id: release
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISHED_PACKAGES: ${{ steps.changesets.outputs.published-packages }}
+        run: |
+          echo "url=$(gh release view --json url -q .url)" >> "$GITHUB_OUTPUT"
+          echo "message=$(echo "$PUBLISHED_PACKAGES" | jq -r '.[] | "\(.name)@\(.version)"' | paste -sd ', ' -)" >> "$GITHUB_OUTPUT"
+
+  notify:
+    name: Notify
+    if: needs.release.outputs.published == 'true' && github.repository == 'slackapi/manifest-schema'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: release
+    permissions:
+      contents: read
+    steps:
+      - name: Notify Slack
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
+        with:
+          errors: true
+          webhook: ${{ secrets.SLACK_RELEASE_ANNOUNCEMENTS_WEBHOOK_URL }}
+          webhook-type: webhook-trigger
+          payload: |
+            action_url: "${{ needs.release.outputs.url }}"
+            message: "${{ needs.release.outputs.message }}"
+            repository: "${{ github.repository }}"
