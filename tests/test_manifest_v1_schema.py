@@ -1,7 +1,7 @@
 import pytest
 from jsonschema import ValidationError, validate
 
-from .utils import get_json, get_schema
+from .utils import get_json, get_registry, get_schema
 
 
 class TestManifestV1Schema:
@@ -11,7 +11,7 @@ class TestManifestV1Schema:
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         # WHEN
         try:
-            validate(manifest, schema)
+            validate(manifest, schema, registry=get_registry())
         except ValidationError as e:
             # THEN
             assert False, f"validation failed: {e}"
@@ -23,7 +23,7 @@ class TestManifestV1Schema:
         del manifest["_metadata"]
         # WHEN
         try:
-            validate(manifest, schema)
+            validate(manifest, schema, registry=get_registry())
         except ValidationError as e:
             # THEN
             assert False, f"validation failed: {e}"
@@ -34,5 +34,5 @@ class TestManifestV1Schema:
         manifest = get_json("tests/manifests/v1/manifest.invalid.json")
         # WHEN
         with pytest.raises(ValidationError):
-            validate(manifest, schema)
+            validate(manifest, schema, registry=get_registry())
         # THEN validation exception is raised

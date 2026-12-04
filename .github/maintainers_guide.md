@@ -79,40 +79,58 @@ Once you installed all the required dependencies, you can use the following one.
 ./scripts/test.sh
 ```
 
-## Production Deployment
+## Versioning
+
+### Updating Changesets
+
+This project uses [Changesets](https://github.com/changesets/changesets) to track changes and automate releases.
+
+Each changeset describes a change to the schema and its [semantic version](http://semver.org/) impact, and a new changeset should be added when updating the schema with some change that affects consumers:
+
+```bash
+npm ci
+npx changeset add
+```
+
+Alternatively, hand-write a file named `.changeset/<anything>.md`, with this format:
+
+```md
+---
+"manifest-schema": minor
+---
+
+Add the user_connections feature to the manifest schema
+```
+
+The frontmatter key is always `"manifest-schema"`; the value is the [semantic version](http://semver.org/) bump level, like `patch`, `minor`, or `major`. The body becomes the changelog entry, so write it for a reader of the release notes.
+
+Updates to documentation, tests, or CI might not require new entries.
+
+When a PR containing changesets is merged to `main`, a different PR is opened or updated using [changesets/action](https://github.com/changesets/action) which consumes the pending changesets, bumps the version in `package.json`, updates the `CHANGELOG`, and points the `$ref` URLs of `manifest.schema.json` at the next release tag in preparation to release.
+
+### Releases
 
 > Note: The [`manifest.schema.json`](https://github.com/slackapi/manifest-schema/blob/main/manifest.schema.json) file on the `main` branch is production!
 
-When it's time to release decide a next version in adherence to [Semantic Versioning](http://semver.org/) based on [commits](https://github.com/slackapi/manifest-schema/commits/main/) since the most recent [tag](https://github.com/slackapi/manifest-schema/tags).
+New versions are released when the release PR created from changesets is merged:
 
-1. Update the `$ref` fields of the `manifest.schema.json` schema to expect the next release tag:
+1. **Check GitHub**: Check if issues or pull requests are still open and either decide to postpone the release or save those changes for a future update.
 
-   ```diff
-     {
-   -   "$ref": "https://raw.githubusercontent.com/slackapi/manifest-schema/v1.2.2/schemas/manifest.schema.1.0.0.json"
-   +   "$ref": "https://raw.githubusercontent.com/slackapi/manifest-schema/v1.2.3/schemas/manifest.schema.1.0.0.json"
-     }
-   ```
+2. **Review the release PR**: Verify that the version bump matches expectations, the `$ref` URLs of `manifest.schema.json` point at the next release tag, `CHANGELOG` entries are clear, and CI checks pass.
 
-2. Create a tag for the updated release
-   - `git checkout -b chore-release-1-2-3`
-   - `git add manifest.schema.json`
-   - `git commit -m 'version 1.2.3'`
-   - `git tag v1.2.3 -m 'v1.2.3'`
-   - `git push origin chore-release-1-2-3`
-   - `git push origin v1.2.3`
+3. **Approve and merge**: Merge the release PR after getting an approval from at least one maintainer. The release workflow then creates the `v<version>` tag and a GitHub release for it.
 
-3. Create a PR before merge to `main` branch
-   - Ensure all tests pass!
-   - For changes based on feedback
-     - Delete created tag
-       - `git tag -d v1.2.3`
-       - `git push origin --delete v1.2.3`
-     - Make commit changes to branch
-     - Repeat from step 1
-   - Merge in release PR after getting an approval from at least one maintainer.
-4. Your changes are now live on
-   <https://raw.githubusercontent.com/slackapi/manifest-schema/main/manifest.schema.json>
+4. **Confirm the release**: Your changes are now live on <https://raw.githubusercontent.com/slackapi/manifest-schema/main/manifest.schema.json> and the `$ref` URLs resolve at the new tag.
+
+If the release workflow fails, the `$ref` URLs on `main` stay broken until the tag exists. Re-run the failed [Release workflow](https://github.com/slackapi/manifest-schema/actions/workflows/release.yml) first. If it still fails, tag the release commit on `main` by hand:
+
+```bash
+git fetch origin main
+git tag -a v1.2.3 <release-commit-sha> -m "v1.2.3"
+git push origin v1.2.3
+```
+
+Then [draft a release](https://github.com/slackapi/manifest-schema/releases/new) for that tag with its `CHANGELOG` entry.
 
 ## Everything else
 

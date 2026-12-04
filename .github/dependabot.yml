@@ -14,3 +14,12 @@ updates:
     labels:
       - "dependencies"
       - "pip"
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 7
+    versioning-strategy: increase
+    labels:
+      - "dependencies"
