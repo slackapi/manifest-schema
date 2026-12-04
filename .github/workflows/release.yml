@@ -60,6 +60,8 @@ jobs:
             if [ -n "$next" ]; then
               title="chore: release manifest-schema v${next}"
             fi
+          else
+            echo "::warning::changeset status failed, using the plain release title"
           fi
           echo "title=${title}" >> "$GITHUB_OUTPUT"
       - name: Changesets release
