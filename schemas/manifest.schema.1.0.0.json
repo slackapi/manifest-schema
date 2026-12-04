@@ -493,7 +493,7 @@
     },
     "app-manifests.v1.features.user_connections": {
       "type": "object",
-      "description": "Settings for apps that use standardized app authentication, where Slack renders a Connect button that sends users to the app's provider to connect their account. The app must also subscribe to the user_connection and user_connection_status_requested bot events, and receive interactivity at a Request URL or over Socket Mode.",
+      "description": "Settings for apps that use standardized app authentication, where Slack renders a Connect button that sends users to the app's provider to connect their account. When enabled, the app must also subscribe to the user_connection and user_connection_status_requested bot events, and receive interactivity at a Request URL or over Socket Mode.",
       "required": ["is_enabled", "auth_hosts"],
       "additionalProperties": false,
       "properties": {
