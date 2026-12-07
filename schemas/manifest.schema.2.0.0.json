@@ -1371,16 +1371,16 @@
     },
     "app-manifests.v1.mcp_servers": {
       "type": "object",
-      "description": "Declares the MCP servers used by the app. Maximum of 20 servers.",
-      "maxProperties": 20,
+      "description": "Declares the MCP servers used by the app, keyed by a server key of 1 to 25 characters. Maximum of 30 servers.",
+      "maxProperties": 30,
+      "additionalProperties": false,
       "patternProperties": {
-        ".*": {
+        "^.{1,25}$": {
           "type": "object",
           "required": ["url", "auth_type"],
           "properties": {
             "url": {
               "type": "string",
-              "pattern": "^https:\\/\\/",
               "maxLength": 500,
               "description": "A string containing the URL of the MCP server. Maximum length is 500 characters."
             },
@@ -1408,6 +1408,16 @@
                 "slack_identity_auth"
               ],
               "description": "A string specifying the authentication type. Possible values are dynamic_client_registration, no_auth, manual_auth, or slack_identity_auth."
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 80,
+              "description": "A string with a short description of what the MCP server lets Slackbot do. Maximum length is 80 characters."
+            },
+            "icon_emoji": {
+              "type": "string",
+              "maxLength": 100,
+              "description": "A string containing an emoji to display as the icon for the MCP server, such as :robot_face:. Maximum length is 100 characters."
             }
           },
           "additionalProperties": false
