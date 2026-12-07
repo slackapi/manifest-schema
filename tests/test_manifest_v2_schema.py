@@ -77,6 +77,7 @@ class TestManifestV2Schema:
             {"enabled": True, "slash_command_url": "ftp://example.com"},
             {"enabled": True, "slash_command_url": "https://example.com/" + "a" * 3000},
             {"enabled": True, "channel_prefix": "code"},
+            {"enabled": True, "suppress_mention_ephemeral": "false"},
         ],
     )
     def test_invalid_code_channels(self, code_channels):
@@ -115,3 +116,29 @@ class TestManifestV2Schema:
         # THEN
         assert "assistant_view" in e.value.absolute_path
         assert e.value.validator == validator
+
+    def test_assistant_view_limits(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["features"]["assistant_view"] = {
+            "assistant_description": "a" * 300,
+            "suggested_prompts": [{"title": "Summarize", "message": "Summarize"}] * 4,
+        }
+        # WHEN
+        try:
+            validate(manifest, schema)
+        except ValidationError as e:
+            # THEN
+            assert False, f"validation failed: {e}"
+
+    def test_invalid_app_home_agent_tasks_enabled(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["features"]["app_home"]["agent_tasks_enabled"] = "false"
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "agent_tasks_enabled" in e.value.absolute_path
