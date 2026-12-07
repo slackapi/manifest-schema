@@ -169,6 +169,10 @@
       "description": "App Home settings.",
       "additionalProperties": false,
       "properties": {
+        "agent_tasks_enabled": {
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not the Tasks tab is enabled for all installs of the agent. The Tasks tab requires the Agent messaging experience. It's on by default, and is only turned off if explicitly set to false."
+        },
         "home_tab_enabled": {
           "type": "boolean"
         },
@@ -399,10 +403,12 @@
       "properties": {
         "assistant_description": {
           "type": "string",
+          "maxLength": 300,
           "description": "A string that describes the app assistant."
         },
         "suggested_prompts": {
           "type": "array",
+          "maxItems": 4,
           "description": "An array of pre-written prompts designed to guide users when interacting with the app assistant.",
           "items": {
             "type": "object",
@@ -416,6 +422,25 @@
               "message": {
                 "type": "string",
                 "description": "The prompt content."
+              }
+            }
+          }
+        },
+        "actions": {
+          "type": "array",
+          "description": "Quick actions surfaced in the assistant UI.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "description"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "The action name."
+              },
+              "description": {
+                "type": "string",
+                "description": "A short description of what the action does."
               }
             }
           }
@@ -488,6 +513,10 @@
           "maxLength": 3000,
           "pattern": "^https?://",
           "description": "The URL where Slack delivers invocations of the agent's runtime-registered code channel slash commands. Must be an http:// or https:// URL, at most 3000 characters. Not required for Socket Mode or hosted apps."
+        },
+        "suppress_mention_ephemeral": {
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not Slack skips showing the user an ephemeral prompt when they mention the app. When true, the app receives app_mention events directly and decides whether to reply in place or create a code channel. Defaults to true."
         }
       }
     },

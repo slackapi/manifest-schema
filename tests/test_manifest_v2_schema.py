@@ -89,3 +89,29 @@ class TestManifestV2Schema:
             validate(manifest, schema)
         # THEN
         assert "code_channels" in e.value.absolute_path
+
+    @pytest.mark.parametrize(
+        "assistant_view,validator",
+        [
+            ({"assistant_description": "a" * 301}, "maxLength"),
+            ({"assistant_description": "test", "actions": [{"name": "Summarize"}]}, "required"),
+            (
+                {
+                    "assistant_description": "test",
+                    "suggested_prompts": [{"title": "Summarize", "message": "Summarize"}] * 5,
+                },
+                "maxItems",
+            ),
+        ],
+    )
+    def test_invalid_assistant_view(self, assistant_view, validator):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["features"]["assistant_view"] = assistant_view
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "assistant_view" in e.value.absolute_path
+        assert e.value.validator == validator
