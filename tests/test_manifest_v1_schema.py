@@ -71,3 +71,23 @@ class TestManifestV1Schema:
             validate(manifest, schema)
         # THEN
         assert "user_connections" in e.value.absolute_path
+
+    @pytest.mark.parametrize(
+        "code_channels",
+        [
+            {"enabled": "yes"},
+            {"enabled": True, "slash_command_url": "ftp://example.com"},
+            {"enabled": True, "slash_command_url": "https://example.com/" + "a" * 3000},
+            {"enabled": True, "channel_prefix": "code"},
+        ],
+    )
+    def test_invalid_code_channels(self, code_channels):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["features"]["code_channels"] = code_channels
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "code_channels" in e.value.absolute_path
