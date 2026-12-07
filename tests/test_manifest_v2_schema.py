@@ -34,3 +34,38 @@ class TestManifestV2Schema:
         with pytest.raises(ValidationError):
             validate(manifest, schema, registry=get_registry())
         # THEN validation exception is raised
+
+    def test_disabled_user_connections(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["features"]["user_connections"]["is_enabled"] = False
+        # WHEN
+        try:
+            validate(manifest, schema)
+        except ValidationError as e:
+            # THEN
+            assert False, f"validation failed: {e}"
+
+    @pytest.mark.parametrize(
+        "user_connections",
+        [
+            {"auth_hosts": ["example.com"]},
+            {"is_enabled": True},
+            {"is_enabled": True, "auth_hosts": []},
+            {"is_enabled": True, "auth_hosts": ["https://example.com"]},
+            {"is_enabled": True, "auth_hosts": ["example.com"], "auth_url": "https://example.com"},
+            {"is_enabled": True, "auth_hosts": ["example.com"] * 26},
+            {"is_enabled": True, "auth_hosts": ["a" * 252 + ".com"]},
+        ],
+    )
+    def test_invalid_user_connections(self, user_connections):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["features"]["user_connections"] = user_connections
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "user_connections" in e.value.absolute_path
