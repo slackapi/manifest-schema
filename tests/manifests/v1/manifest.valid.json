@@ -9,9 +9,25 @@
   },
   "features": {
     "app_home": {
+      "agent_tasks_enabled": false,
       "home_tab_enabled": true,
       "messages_tab_enabled": false,
       "messages_tab_read_only_enabled": true
+    },
+    "assistant_view": {
+      "assistant_description": "Answers questions about the workspace.",
+      "suggested_prompts": [
+        {
+          "title": "Summarize",
+          "message": "Summarize this channel."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Summarize",
+          "description": "Summarize the current channel."
+        }
+      ]
     },
     "bot_user": {
       "display_name": "Bolt Template App",
@@ -19,7 +35,8 @@
     },
     "code_channels": {
       "enabled": true,
-      "slash_command_url": "https://example.com/slack/code-channel-commands"
+      "slash_command_url": "https://example.com/slack/code-channel-commands",
+      "suppress_mention_ephemeral": false
     },
     "shortcuts": [
       {

@@ -79,6 +79,7 @@ class TestManifestV1Schema:
             {"enabled": True, "slash_command_url": "ftp://example.com"},
             {"enabled": True, "slash_command_url": "https://example.com/" + "a" * 3000},
             {"enabled": True, "channel_prefix": "code"},
+            {"enabled": True, "suppress_mention_ephemeral": "false"},
         ],
     )
     def test_invalid_code_channels(self, code_channels):
@@ -91,3 +92,55 @@ class TestManifestV1Schema:
             validate(manifest, schema)
         # THEN
         assert "code_channels" in e.value.absolute_path
+
+    @pytest.mark.parametrize(
+        "assistant_view,validator",
+        [
+            ({"assistant_description": "a" * 301}, "maxLength"),
+            ({"assistant_description": "test", "actions": [{"name": "Summarize"}]}, "required"),
+            (
+                {
+                    "assistant_description": "test",
+                    "suggested_prompts": [{"title": "Summarize", "message": "Summarize"}] * 5,
+                },
+                "maxItems",
+            ),
+        ],
+    )
+    def test_invalid_assistant_view(self, assistant_view, validator):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["features"]["assistant_view"] = assistant_view
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "assistant_view" in e.value.absolute_path
+        assert e.value.validator == validator
+
+    def test_assistant_view_limits(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["features"]["assistant_view"] = {
+            "assistant_description": "a" * 300,
+            "suggested_prompts": [{"title": "Summarize", "message": "Summarize"}] * 4,
+        }
+        # WHEN
+        try:
+            validate(manifest, schema)
+        except ValidationError as e:
+            # THEN
+            assert False, f"validation failed: {e}"
+
+    def test_invalid_app_home_agent_tasks_enabled(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["features"]["app_home"]["agent_tasks_enabled"] = "false"
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "agent_tasks_enabled" in e.value.absolute_path
