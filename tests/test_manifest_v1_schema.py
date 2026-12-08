@@ -379,6 +379,33 @@ class TestManifestV1Schema:
         assert "http_method_type" in e.value.absolute_path
         assert e.value.validator == "enum"
 
+    def test_external_auth_providers_identity_config_null(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["external_auth_providers"]["oauth2"]["github"]["options"]["identity_config"] = None
+        try:
+            # WHEN
+            validate(manifest, schema)
+        except ValidationError as e:
+            # THEN
+            assert False, f"validation failed: {e}"
+
+    def test_invalid_external_auth_providers_scope_groups_scope(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        scope_groups = manifest["external_auth_providers"]["oauth2"]["github"]["options"][
+            "scope_groups"
+        ]
+        scope_groups["repositories"] = {}
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "scope_groups" in e.value.absolute_path
+        assert e.value.validator == "required"
+
     def test_invalid_compliance(self):
         # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
