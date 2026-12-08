@@ -1061,7 +1061,7 @@
         }
       },
       "minProperties": 0,
-      "maxProperties": 50,
+      "maxProperties": 250,
       "description": "Make functionality of your app reusable.",
       "default": {
         "your_callback_id": {
@@ -1246,8 +1246,8 @@
         }
       },
       "minProperties": 0,
-      "maxProperties": 50,
-      "description": "Declare the workflow functions the app provides.",
+      "maxProperties": 100,
+      "description": "Declare the workflow the app provides. Max 100.",
       "default": {
         "your_workflow_id": {
           "title": "Your Workflow Title",

@@ -272,3 +272,49 @@ class TestManifestV1Schema:
             validate(manifest, schema)
         # THEN
         assert "is_enterprise_managed_auth_supported" in e.value.absolute_path
+
+    @pytest.mark.parametrize("key,count", [("functions", 251), ("workflows", 101)])
+    def test_invalid_function_and_workflow_limits(self, key, count):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        definitions = {
+            "functions": {
+                "title": "Approval",
+                "description": "Request approval",
+                "input_parameters": {},
+                "output_parameters": {},
+            },
+            "workflows": {"title": "Approval", "description": "Request approval", "steps": []},
+        }
+        manifest[key] = {f"{key}_{i}": definitions[key] for i in range(count)}
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert key in e.value.absolute_path
+        assert e.value.validator == "maxProperties"
+
+    def test_function_and_workflow_limits(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["functions"] = {
+            f"function_{i}": {
+                "title": "Approval",
+                "description": "Request approval",
+                "input_parameters": {},
+                "output_parameters": {},
+            }
+            for i in range(250)
+        }
+        manifest["workflows"] = {
+            f"workflow_{i}": {"title": "Approval", "description": "Request approval", "steps": []}
+            for i in range(100)
+        }
+        # WHEN
+        try:
+            validate(manifest, schema)
+        except ValidationError as e:
+            # THEN
+            assert False, f"validation failed: {e}"
