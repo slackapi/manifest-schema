@@ -20,6 +20,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment: changeset
     outputs:
       message: ${{ steps.release.outputs.message }}
       published: ${{ steps.changesets.outputs.published }}
@@ -27,16 +28,6 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Gather credentials
-        id: credentials
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          client-id: ${{ secrets.GH_APP_CLIENT_ID }}
-          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: manifest-schema
-          permission-contents: write
-          permission-pull-requests: write
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -50,7 +41,7 @@ jobs:
         with:
           python-version: ${{ env.LATEST_PY }}
       - name: Install Node dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts --verbose
       - name: Decide next version
         id: version
         run: |
@@ -64,6 +55,16 @@ jobs:
             echo "::warning::changeset status failed, using the plain release title"
           fi
           echo "title=${title}" >> "$GITHUB_OUTPUT"
+      - name: Gather credentials
+        id: credentials
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.GH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: manifest-schema
+          permission-contents: write
+          permission-pull-requests: write
       - name: Changesets release
         id: changesets
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
@@ -75,6 +76,8 @@ jobs:
           pr-title: ${{ steps.version.outputs.title }}
           publish-script: npx changeset publish
           version-script: bash scripts/changeset_version.sh
+        env:
+          npm_config_ignore_scripts: true
       - name: Label the release pull request
         if: steps.changesets.outputs.pr-number != ''
         env:
