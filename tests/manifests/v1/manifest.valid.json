@@ -132,6 +132,11 @@
       }
     }
   },
+  "compliance": {
+    "fedramp_authorization": "Moderate",
+    "dod_srg_ilx": "IL4",
+    "itar_compliant": "Yes"
+  },
   "mcp_servers": {
     "dashboards": {
       "url": "https://example.com/mcp",

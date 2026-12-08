@@ -45,6 +45,9 @@
     "external_auth_providers": {
       "$ref": "#/definitions/app-manifests.v1.hermes.third_party_auth.providers"
     },
+    "compliance": {
+      "$ref": "#/definitions/app-manifests.v1.compliance.certifications"
+    },
     "mcp_servers": {
       "$ref": "#/definitions/app-manifests.v1.mcp_servers"
     }
@@ -69,7 +72,7 @@
       }
     },
     "app-manifests.v1.app_directory.schema": {
-      "description": "Information displayed in the App Directory.",
+      "description": "An object containing information to be listed in the Slack Marketplace.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -1390,6 +1393,25 @@
           "$ref": "#/definitions/app-manifests.v1.hermes.third_party_auth.providers.oauth2"
         }
       }
+    },
+    "app-manifests.v1.compliance.certifications": {
+      "type": "object",
+      "properties": {
+        "fedramp_authorization": {
+          "type": "string",
+          "description": "String; FedRAMP certification."
+        },
+        "dod_srg_ilx": {
+          "type": "string",
+          "description": "String; Department of Defense (DoD) Cloud Computing Security Requirements Guide (SRG)."
+        },
+        "itar_compliant": {
+          "type": "string",
+          "description": "String; ITAR compliance."
+        }
+      },
+      "description": "Compliance certifications for GovSlack.",
+      "additionalProperties": false
     },
     "app-manifests.v1.mcp_servers": {
       "description": "Declares the MCP servers used by the app, keyed by a server key of 1 to 25 characters. Maximum of 30 servers.",

@@ -43,6 +43,9 @@
     "external_auth_providers": {
       "$ref": "#/definitions/app-manifests.v2.hermes.third_party_auth.providers"
     },
+    "compliance": {
+      "$ref": "#/definitions/app-manifests.v2.compliance.certifications"
+    },
     "mcp_servers": {
       "$ref": "#/definitions/app-manifests.v1.mcp_servers"
     }
@@ -134,7 +137,7 @@
           "maxLength": 30
         }
       },
-      "description": "Information displayed in the App Directory.",
+      "description": "An object containing information to be listed in the Slack Marketplace.",
       "additionalProperties": false
     },
     "app-manifests.v1.display_information.schema": {
@@ -1489,6 +1492,25 @@
         }
       },
       "description": "Declares the OAuth configuration used by the app.",
+      "additionalProperties": false
+    },
+    "app-manifests.v2.compliance.certifications": {
+      "type": "object",
+      "properties": {
+        "fedramp_authorization": {
+          "type": "string",
+          "description": "String; FedRAMP certification."
+        },
+        "dod_srg_ilx": {
+          "type": "string",
+          "description": "String; Department of Defense (DoD) Cloud Computing Security Requirements Guide (SRG)."
+        },
+        "itar_compliant": {
+          "type": "string",
+          "description": "String; ITAR compliance."
+        }
+      },
+      "description": "Compliance certifications for GovSlack.",
       "additionalProperties": false
     },
     "app-manifests.v1.mcp_servers": {
