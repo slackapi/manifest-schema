@@ -962,10 +962,10 @@
       }
     },
     "app-manifests.v1.hermes.functions": {
-      "description": "Make functionality of your app reusable.",
+      "description": "Make functionality of your app reusable. Max 250.",
       "type": "object",
       "minProperties": 0,
-      "maxProperties": 50,
+      "maxProperties": 250,
       "patternProperties": {
         ".*": {
           "type": "object",
@@ -1076,10 +1076,10 @@
       }
     },
     "app-manifests.v1.hermes.workflows": {
-      "description": "Declare the workflow functions the app provides.",
+      "description": "Declare the workflow the app provides. Max 100.",
       "type": "object",
       "minProperties": 0,
-      "maxProperties": 50,
+      "maxProperties": 100,
       "patternProperties": {
         ".*": {
           "type": "object",
