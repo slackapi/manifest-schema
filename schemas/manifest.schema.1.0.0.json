@@ -1251,7 +1251,7 @@
       "uniqueItems": true
     },
     "app-manifests.v1.hermes.third_party_auth.providers.oauth2": {
-      "description": "Declares the oauth configurations used by the app.",
+      "description": "A map of OAuth 2.0 providers, keyed by a provider key of your choosing. The provider key is how other parts of the manifest refer to the provider, such as mcp_servers.<server_key>.auth_provider_key.",
       "type": "object",
       "patternProperties": {
         ".*": {
