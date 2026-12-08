@@ -228,12 +228,25 @@ class TestManifestV1Schema:
         [
             (
                 "rich_previews",
-                {"domain_allowlist": [f"{i}.example.com" for i in range(21)]},
+                {
+                    "entity_types": ["slack#/entities/task"],
+                    "domain_allowlist": [f"{i}.example.com" for i in range(21)],
+                },
                 "maxItems",
             ),
-            ("rich_previews", {"domain_allowlist": ["a" * 256]}, "maxLength"),
-            ("rich_previews", {"slug": {"hide_display_id": "yes"}}, "type"),
+            (
+                "rich_previews",
+                {"entity_types": ["slack#/entities/task"], "domain_allowlist": ["a" * 256]},
+                "maxLength",
+            ),
+            (
+                "rich_previews",
+                {"entity_types": ["slack#/entities/task"], "slug": {"hide_display_id": "yes"}},
+                "type",
+            ),
             ("rich_previews", {"entity_types": ["task"]}, "pattern"),
+            ("rich_previews", {"is_active": True}, "required"),
+            ("rich_previews", {"entity_types": []}, "minItems"),
             ("search", {"search_filters_function_callback_id": "search_filters"}, "required"),
             (
                 "search",

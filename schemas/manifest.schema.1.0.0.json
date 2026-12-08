@@ -548,6 +548,7 @@
     },
     "app-manifests.v1.features.rich_previews": {
       "type": "object",
+      "required": ["entity_types"],
       "description": "A subgroup of settings that describe rich previews configuration.",
       "additionalProperties": false,
       "properties": {
@@ -568,6 +569,7 @@
         "entity_types": {
           "type": "array",
           "description": "An array of strings containing entity types for rich previews.",
+          "minItems": 1,
           "uniqueItems": true,
           "items": {
             "type": "string",
