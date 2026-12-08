@@ -543,6 +543,85 @@
         }
       }
     },
+    "app-manifests.v1.features.rich_previews": {
+      "type": "object",
+      "description": "A subgroup of settings that describe rich previews configuration.",
+      "additionalProperties": false,
+      "properties": {
+        "allow_same_origin": {
+          "type": "boolean",
+          "description": "Whether or not Work Object embeds render with the allow-same-origin sandbox token."
+        },
+        "domain_allowlist": {
+          "type": "array",
+          "description": "Domains allowed for Work Object embeds. A maximum of 20 domains can be included in this array, and each domain has a maximum length of 255 characters.",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "entity_types": {
+          "type": "array",
+          "description": "An array of strings containing entity types for rich previews.",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "is_active": {
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not rich previews are enabled."
+        },
+        "slug": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "hide_display_id": {
+              "type": "boolean",
+              "description": "Whether or not a task’s slug leaves out its display ID."
+            }
+          }
+        }
+      }
+    },
+    "app-manifests.v1.features.search": {
+      "type": "object",
+      "description": "A subgroup of settings that describe enterprise search configuration.",
+      "required": ["search_function_callback_id"],
+      "additionalProperties": false,
+      "properties": {
+        "search_filters_function_callback_id": {
+          "type": "string",
+          "description": "A string containing the callback_id of the function used to provide filters for search."
+        },
+        "search_function_callback_id": {
+          "type": "string",
+          "description": "A string containing the callback_id of the function used to search for items."
+        },
+        "slackbot_metadata": {
+          "type": "object",
+          "description": "A subgroup of settings that describe how AI interacts with your search connector. Contains a string description, an array of examples (max 5), and a string example_query.",
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "examples": {
+              "type": "array",
+              "maxItems": 5,
+              "items": {
+                "type": "string"
+              }
+            },
+            "example_query": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
     "app-manifests.v1.features.schema": {
       "type": "object",
       "description": "Key app features driving interactivity and functionality.",
@@ -580,6 +659,12 @@
         },
         "user_connections": {
           "$ref": "#/definitions/app-manifests.v1.features.user_connections"
+        },
+        "rich_previews": {
+          "$ref": "#/definitions/app-manifests.v1.features.rich_previews"
+        },
+        "search": {
+          "$ref": "#/definitions/app-manifests.v1.features.search"
         }
       }
     },
