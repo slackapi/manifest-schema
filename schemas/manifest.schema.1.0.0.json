@@ -1172,7 +1172,7 @@
       }
     },
     "app-manifests.v1.hermes.datastores": {
-      "description": "Declares the datastores used by the app.",
+      "description": "Declares the datastores used by the app. Max 10.",
       "type": "object",
       "additionalProperties": false,
       "minProperties": 0,
@@ -1186,6 +1186,11 @@
             "primary_key": {
               "type": "string",
               "minLength": 1
+            },
+            "time_to_live_attribute": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A string that represents the time to live attribute. See Delete items automatically in the datastore documentation for more information."
             },
             "attributes": {
               "type": "object",
