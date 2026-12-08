@@ -187,6 +187,11 @@
           "authorization_url": "https://github.com/login/oauth/authorize",
           "token_url": "https://github.com/login/oauth/access_token",
           "scope": ["read:user"],
+          "scope_groups": {
+            "repositories": {
+              "scope": ["repo"]
+            }
+          },
           "identity_config": {
             "url": "https://api.github.com/user",
             "account_identifier": "$.login",
@@ -197,7 +202,8 @@
               "fields": "login"
             },
             "http_method_type": "GET"
-          }
+          },
+          "use_app_aware_redirect_callback": true
         }
       }
     }

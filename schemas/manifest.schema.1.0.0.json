@@ -1324,11 +1324,30 @@
                         "minItems": 0
                       }
                     },
+                    "scope_groups": {
+                      "type": "object",
+                      "description": "A map of named scope groups. Each group is an object with a required scope array of unique scope strings.",
+                      "patternProperties": {
+                        "^.+": {
+                          "type": "object",
+                          "required": ["scope"],
+                          "properties": {
+                            "scope": {
+                              "type": "array",
+                              "uniqueItems": true,
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
                     "authorization_url_extras": {
                       "type": "object"
                     },
                     "identity_config": {
-                      "type": "object",
+                      "type": ["object", "null"],
                       "required": ["url", "account_identifier"],
                       "additionalProperties": false,
                       "properties": {
@@ -1361,6 +1380,10 @@
                     "use_pkce": {
                       "type": "boolean",
                       "description": "Boolean flag indicating if this provider uses PKCE."
+                    },
+                    "use_app_aware_redirect_callback": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating if the redirect URI for this provider's OAuth 2.0 flow is built from the app ID and the provider."
                     },
                     "token_url_config": {
                       "type": "object",
