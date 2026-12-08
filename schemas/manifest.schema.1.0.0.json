@@ -1257,7 +1257,7 @@
       "maxProperties": 30,
       "additionalProperties": false,
       "patternProperties": {
-        "^.{1,25}$": {
+        "^[a-zA-Z0-9\\s_-]{1,25}$": {
           "type": "object",
           "required": ["url", "auth_type"],
           "additionalProperties": false,
@@ -1280,6 +1280,7 @@
             },
             "auth_provider_key": {
               "type": "string",
+              "minLength": 1,
               "maxLength": 255,
               "description": "A string referencing the key of an external auth provider to use for authentication. Maximum length is 255 characters."
             },
