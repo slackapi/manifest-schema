@@ -567,7 +567,16 @@
           "description": "An array of strings containing entity types for rich previews.",
           "uniqueItems": true,
           "items": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^slack#/entities/[a-z_]+$",
+            "examples": [
+              "slack#/entities/calendar_event",
+              "slack#/entities/content_item",
+              "slack#/entities/file",
+              "slack#/entities/incident",
+              "slack#/entities/item",
+              "slack#/entities/task"
+            ]
           }
         },
         "is_active": {
