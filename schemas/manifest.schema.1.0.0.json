@@ -166,9 +166,13 @@
     },
     "app-manifests.v1.features.app_home": {
       "type": "object",
-      "description": "App Home settings.",
+      "description": "A subgroup of settings that describe App Home configuration.",
       "additionalProperties": false,
       "properties": {
+        "agent_tasks_enabled": {
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not the Tasks tab is enabled for all installs of your agent. The Tasks tab requires the Agent messaging experience. The Tasks tab is on by default, and is only turned off if explicitly set to false."
+        },
         "home_tab_enabled": {
           "type": "boolean"
         },
@@ -399,43 +403,13 @@
       "properties": {
         "assistant_description": {
           "type": "string",
-          "description": "A string that describes the app assistant."
-        },
-        "suggested_prompts": {
-          "type": "array",
-          "description": "An array of pre-written prompts designed to guide users when interacting with the app assistant.",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["title", "message"],
-            "properties": {
-              "title": {
-                "type": "string",
-                "description": "The prompt title."
-              },
-              "message": {
-                "type": "string",
-                "description": "The prompt content."
-              }
-            }
-          }
-        }
-      }
-    },
-    "app-manifests.v1.features.agent_view": {
-      "type": "object",
-      "description": "Settings related to agent view for apps using agent features.",
-      "additionalProperties": false,
-      "properties": {
-        "agent_description": {
-          "type": "string",
           "maxLength": 300,
-          "description": "A description specific to the agent, used to communicate to end users what agent functionality the app provides."
+          "description": "A string description of the app assistant. Maximum length is 300 characters."
         },
         "suggested_prompts": {
           "type": "array",
           "maxItems": 4,
-          "description": "An array of pre-written prompts designed to guide users when interacting with the agent.",
+          "description": "An array of hard-coded prompts for the app assistant container to prompt a user. Each object in the array contains a string title and string message property. A maximum of 4 prompts can be included in this array.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -454,7 +428,58 @@
         },
         "actions": {
           "type": "array",
-          "description": "Quick actions surfaced in the agent UI.",
+          "description": "An array of action objects available in the assistant container. Each object contains a string name and string description property.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "description"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "The action name."
+              },
+              "description": {
+                "type": "string",
+                "description": "A short description of what the action does."
+              }
+            }
+          }
+        }
+      }
+    },
+    "app-manifests.v1.features.agent_view": {
+      "type": "object",
+      "description": "Settings related to the agent view for apps using AI features.",
+      "additionalProperties": false,
+      "properties": {
+        "agent_description": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "A string description of the agent. Maximum length is 300 characters."
+        },
+        "suggested_prompts": {
+          "type": "array",
+          "maxItems": 4,
+          "description": "An array of hard-coded prompts for the agent container to prompt a user. Each object in the array contains a string title and string message property. A maximum of 4 prompts can be included in this array.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "message"],
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "The prompt title."
+              },
+              "message": {
+                "type": "string",
+                "description": "The prompt content."
+              }
+            }
+          }
+        },
+        "actions": {
+          "type": "array",
+          "description": "An array of action objects available in the agent container. Each object contains a string name and string description property.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -475,19 +500,23 @@
     },
     "app-manifests.v1.features.code_channels": {
       "type": "object",
-      "description": "Settings for apps that create code channels: dedicated channels where an agent collaborates with a user on a task.",
+      "description": "A subgroup of settings that describe code channels configuration.",
       "additionalProperties": false,
       "properties": {
         "enabled": {
           "type": "boolean",
-          "description": "A boolean that specifies whether or not code channels are enabled for the app."
+          "description": "A boolean that specifies whether or not code channels are enabled for the app. When true, your app receives app_mention events and can call the agents.conversations.* API methods."
         },
         "slash_command_url": {
           "type": "string",
           "format": "uri",
           "maxLength": 3000,
           "pattern": "^https?://",
-          "description": "The URL where Slack delivers invocations of the agent's runtime-registered code channel slash commands. Must be an http:// or https:// URL, at most 3000 characters. Not required for Socket Mode or hosted apps."
+          "description": "A string containing the https URL where Slack delivers invocations of your agent's runtime-registered slash commands. Not needed for Socket Mode or hosted apps. Maximum length is 3000 characters."
+        },
+        "suppress_mention_ephemeral": {
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not Slack skips showing the user an ephemeral prompt when they mention your app. When true, your app receives app_mention events directly and decides whether to reply in place or create a code channel. Defaults to true."
         }
       }
     },
@@ -510,6 +539,94 @@
             "type": "string",
             "pattern": "^(?![\\.\\-])([-A-Za-z0-9\\.])+([A-Za-z0-9])$",
             "maxLength": 255
+          }
+        }
+      }
+    },
+    "app-manifests.v1.features.rich_previews": {
+      "type": "object",
+      "description": "A subgroup of settings that describe rich previews configuration.",
+      "additionalProperties": false,
+      "properties": {
+        "allow_same_origin": {
+          "type": "boolean",
+          "description": "Whether or not Work Object embeds render with the allow-same-origin sandbox token."
+        },
+        "domain_allowlist": {
+          "type": "array",
+          "description": "Domains allowed for Work Object embeds. A maximum of 20 domains can be included in this array, and each domain has a maximum length of 255 characters.",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "entity_types": {
+          "type": "array",
+          "description": "An array of strings containing entity types for rich previews.",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^slack#/entities/[a-z_]+$",
+            "examples": [
+              "slack#/entities/calendar_event",
+              "slack#/entities/content_item",
+              "slack#/entities/file",
+              "slack#/entities/incident",
+              "slack#/entities/item",
+              "slack#/entities/task"
+            ]
+          }
+        },
+        "is_active": {
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not rich previews are enabled."
+        },
+        "slug": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "hide_display_id": {
+              "type": "boolean",
+              "description": "Whether or not a task’s slug leaves out its display ID."
+            }
+          }
+        }
+      }
+    },
+    "app-manifests.v1.features.search": {
+      "type": "object",
+      "description": "A subgroup of settings that describe enterprise search configuration.",
+      "required": ["search_function_callback_id"],
+      "additionalProperties": false,
+      "properties": {
+        "search_filters_function_callback_id": {
+          "type": "string",
+          "description": "A string containing the callback_id of the function used to provide filters for search."
+        },
+        "search_function_callback_id": {
+          "type": "string",
+          "description": "A string containing the callback_id of the function used to search for items."
+        },
+        "slackbot_metadata": {
+          "type": "object",
+          "description": "A subgroup of settings that describe how AI interacts with your search connector. Contains a string description, an array of examples (max 5), and a string example_query.",
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "examples": {
+              "type": "array",
+              "maxItems": 5,
+              "items": {
+                "type": "string"
+              }
+            },
+            "example_query": {
+              "type": "string"
+            }
           }
         }
       }
@@ -551,6 +668,12 @@
         },
         "user_connections": {
           "$ref": "#/definitions/app-manifests.v1.features.user_connections"
+        },
+        "rich_previews": {
+          "$ref": "#/definitions/app-manifests.v1.features.rich_previews"
+        },
+        "search": {
+          "$ref": "#/definitions/app-manifests.v1.features.search"
         }
       }
     },
@@ -1223,18 +1346,19 @@
       }
     },
     "app-manifests.v1.mcp_servers": {
-      "description": "Declares the MCP servers used by the app. Maximum of 20 servers.",
+      "description": "Declares the MCP servers used by the app, keyed by a server key of 1 to 25 characters. Maximum of 30 servers.",
       "type": "object",
-      "maxProperties": 20,
+      "maxProperties": 30,
+      "additionalProperties": false,
       "patternProperties": {
-        ".*": {
+        "^[a-zA-Z0-9\\s_-]{1,25}$": {
           "type": "object",
           "required": ["url", "auth_type"],
           "additionalProperties": false,
           "properties": {
             "url": {
               "type": "string",
-              "pattern": "^https:\\/\\/",
+              "minLength": 1,
               "maxLength": 500,
               "description": "A string containing the URL of the MCP server. Maximum length is 500 characters."
             },
@@ -1250,6 +1374,7 @@
             },
             "auth_provider_key": {
               "type": "string",
+              "minLength": 1,
               "maxLength": 255,
               "description": "A string referencing the key of an external auth provider to use for authentication. Maximum length is 255 characters."
             },
@@ -1262,6 +1387,18 @@
                 "slack_identity_auth"
               ],
               "description": "A string specifying the authentication type. Possible values are dynamic_client_registration, no_auth, manual_auth, or slack_identity_auth."
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "description": "A string with a short description of what the MCP server lets Slackbot do. Maximum length is 80 characters."
+            },
+            "icon_emoji": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "A string containing an emoji to display as the icon for the MCP server, such as :robot_face:. Maximum length is 100 characters."
             }
           }
         }

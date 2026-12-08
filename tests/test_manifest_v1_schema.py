@@ -79,6 +79,7 @@ class TestManifestV1Schema:
             {"enabled": True, "slash_command_url": "ftp://example.com"},
             {"enabled": True, "slash_command_url": "https://example.com/" + "a" * 3000},
             {"enabled": True, "channel_prefix": "code"},
+            {"enabled": True, "suppress_mention_ephemeral": "false"},
         ],
     )
     def test_invalid_code_channels(self, code_channels):
@@ -91,3 +92,172 @@ class TestManifestV1Schema:
             validate(manifest, schema)
         # THEN
         assert "code_channels" in e.value.absolute_path
+
+    @pytest.mark.parametrize(
+        "assistant_view,validator",
+        [
+            ({"assistant_description": "a" * 301}, "maxLength"),
+            ({"assistant_description": "test", "actions": [{"name": "Summarize"}]}, "required"),
+            (
+                {
+                    "assistant_description": "test",
+                    "suggested_prompts": [{"title": "Summarize", "message": "Summarize"}] * 5,
+                },
+                "maxItems",
+            ),
+        ],
+    )
+    def test_invalid_assistant_view(self, assistant_view, validator):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["features"]["assistant_view"] = assistant_view
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "assistant_view" in e.value.absolute_path
+        assert e.value.validator == validator
+
+    def test_assistant_view_limits(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["features"]["assistant_view"] = {
+            "assistant_description": "a" * 300,
+            "suggested_prompts": [{"title": "Summarize", "message": "Summarize"}] * 4,
+        }
+        # WHEN
+        try:
+            validate(manifest, schema)
+        except ValidationError as e:
+            # THEN
+            assert False, f"validation failed: {e}"
+
+    def test_invalid_app_home_agent_tasks_enabled(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["features"]["app_home"]["agent_tasks_enabled"] = "false"
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "agent_tasks_enabled" in e.value.absolute_path
+
+    @pytest.mark.parametrize(
+        "mcp_servers,validator",
+        [
+            (
+                {"a" * 26: {"url": "https://example.com/mcp", "auth_type": "no_auth"}},
+                "additionalProperties",
+            ),
+            (
+                {
+                    f"server_{i}": {"url": "https://example.com/mcp", "auth_type": "no_auth"}
+                    for i in range(31)
+                },
+                "maxProperties",
+            ),
+            (
+                {
+                    "dashboards": {
+                        "url": "https://example.com/mcp",
+                        "auth_type": "no_auth",
+                        "description": "a" * 81,
+                    }
+                },
+                "maxLength",
+            ),
+            (
+                {
+                    "dashboards": {
+                        "url": "https://example.com/mcp",
+                        "auth_type": "no_auth",
+                        "icon_emoji": "a" * 101,
+                    }
+                },
+                "maxLength",
+            ),
+            ({"dashboards": {"url": "", "auth_type": "no_auth"}}, "minLength"),
+            (
+                {"foo.bar": {"url": "https://example.com/mcp", "auth_type": "no_auth"}},
+                "additionalProperties",
+            ),
+            (
+                {
+                    "dashboards": {
+                        "url": "https://example.com/mcp",
+                        "auth_type": "manual_auth",
+                        "auth_provider_key": "",
+                    }
+                },
+                "minLength",
+            ),
+        ],
+    )
+    def test_invalid_mcp_servers(self, mcp_servers, validator):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["mcp_servers"] = mcp_servers
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "mcp_servers" in e.value.absolute_path
+        assert e.value.validator == validator
+
+    def test_mcp_servers_limits(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["mcp_servers"] = {
+            f"{i:02d}" + "a" * 23: {"url": "https://example.com/mcp", "auth_type": "no_auth"}
+            for i in range(30)
+        }
+        # WHEN
+        try:
+            validate(manifest, schema)
+        except ValidationError as e:
+            # THEN
+            assert False, f"validation failed: {e}"
+
+    @pytest.mark.parametrize(
+        "feature,value,validator",
+        [
+            (
+                "rich_previews",
+                {"domain_allowlist": [f"{i}.example.com" for i in range(21)]},
+                "maxItems",
+            ),
+            ("rich_previews", {"domain_allowlist": ["a" * 256]}, "maxLength"),
+            ("rich_previews", {"slug": {"hide_display_id": "yes"}}, "type"),
+            ("rich_previews", {"entity_types": ["task"]}, "pattern"),
+            ("search", {"search_filters_function_callback_id": "search_filters"}, "required"),
+            (
+                "search",
+                {"search_function_callback_id": "search", "enable_ai_answers": True},
+                "additionalProperties",
+            ),
+            (
+                "search",
+                {
+                    "search_function_callback_id": "search",
+                    "slackbot_metadata": {"examples": ["a"] * 6},
+                },
+                "maxItems",
+            ),
+        ],
+    )
+    def test_invalid_rich_previews_and_search(self, feature, value, validator):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["features"][feature] = value
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert feature in e.value.absolute_path
+        assert e.value.validator == validator
