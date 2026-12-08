@@ -419,7 +419,7 @@ class TestManifestV2Schema:
         schema = get_json("schemas/manifest.schema.2.0.0.json")
         manifest = get_json("tests/manifests/v2/manifest.valid.json")
         workflow = next(iter(manifest["workflows"].values()))
-        workflow["steps"][0]["type"] = "conditional"
+        workflow["steps"][0]["type"] = "unknown"
         # WHEN
         with pytest.raises(ValidationError) as e:
             validate(manifest, schema)
