@@ -1101,7 +1101,7 @@
         },
         "type": {
           "type": "string",
-          "enum": ["function", "switch", "conditional"]
+          "enum": ["function", "switch", "case"]
         }
       },
       "description": "Declare a workflow step",

@@ -400,6 +400,33 @@ class TestManifestV2Schema:
         assert "scope_groups" in e.value.absolute_path
         assert e.value.validator == "required"
 
+    @pytest.mark.parametrize("step_type", ["function", "switch", "case"])
+    def test_workflow_step_type(self, step_type):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        workflow = next(iter(manifest["workflows"].values()))
+        workflow["steps"][0]["type"] = step_type
+        try:
+            # WHEN
+            validate(manifest, schema)
+        except ValidationError as e:
+            # THEN
+            assert False, f"validation failed: {e}"
+
+    def test_invalid_workflow_step_type(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        workflow = next(iter(manifest["workflows"].values()))
+        workflow["steps"][0]["type"] = "conditional"
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "type" in e.value.absolute_path
+        assert e.value.validator == "enum"
+
     def test_invalid_compliance(self):
         # GIVEN
         schema = get_json("schemas/manifest.schema.2.0.0.json")
