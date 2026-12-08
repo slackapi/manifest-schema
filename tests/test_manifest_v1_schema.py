@@ -179,6 +179,7 @@ class TestManifestV1Schema:
                 },
                 "maxLength",
             ),
+            ({"dashboards": {"url": "", "auth_type": "no_auth"}}, "minLength"),
         ],
     )
     def test_invalid_mcp_servers(self, mcp_servers, validator):
