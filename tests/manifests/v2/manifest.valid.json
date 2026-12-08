@@ -40,6 +40,24 @@
     "user_connections": {
       "is_enabled": true,
       "auth_hosts": ["example.com", "auth.example.com"]
+    },
+    "rich_previews": {
+      "is_active": true,
+      "entity_types": ["slack#/entities/task"],
+      "domain_allowlist": ["example.com"],
+      "allow_same_origin": false,
+      "slug": {
+        "hide_display_id": true
+      }
+    },
+    "search": {
+      "search_function_callback_id": "search",
+      "search_filters_function_callback_id": "search_filters",
+      "slackbot_metadata": {
+        "description": "Searches the example knowledge base",
+        "examples": ["Find the onboarding guide"],
+        "example_query": "onboarding guide"
+      }
     }
   },
   "oauth_config": {

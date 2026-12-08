@@ -220,3 +220,41 @@ class TestManifestV2Schema:
         except ValidationError as e:
             # THEN
             assert False, f"validation failed: {e}"
+
+    @pytest.mark.parametrize(
+        "feature,value,validator",
+        [
+            (
+                "rich_previews",
+                {"domain_allowlist": [f"{i}.example.com" for i in range(21)]},
+                "maxItems",
+            ),
+            ("rich_previews", {"domain_allowlist": ["a" * 256]}, "maxLength"),
+            ("rich_previews", {"slug": {"hide_display_id": "yes"}}, "type"),
+            ("search", {"search_filters_function_callback_id": "search_filters"}, "required"),
+            (
+                "search",
+                {"search_function_callback_id": "search", "enable_ai_answers": True},
+                "additionalProperties",
+            ),
+            (
+                "search",
+                {
+                    "search_function_callback_id": "search",
+                    "slackbot_metadata": {"examples": ["a"] * 6},
+                },
+                "maxItems",
+            ),
+        ],
+    )
+    def test_invalid_rich_previews_and_search(self, feature, value, validator):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["features"][feature] = value
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert feature in e.value.absolute_path
+        assert e.value.validator == validator
