@@ -765,7 +765,7 @@
       "minItems": 1,
       "maxItems": 50,
       "uniqueItems": true,
-      "description": "An array of strings that contain IP addresses that conform to the Allowed IP Ranges feature. Maximum 20 items."
+      "description": "An array of strings that contain IP addresses that conform to the Allowed IP Ranges feature."
     },
     "app-manifests.v1.settings.event_subscriptions": {
       "type": "object",

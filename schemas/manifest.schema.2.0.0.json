@@ -787,7 +787,7 @@
         "type": "string",
         "pattern": "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])(\\/(3[0-2]|[1-2][0-9]|[0-9]))?$"
       },
-      "description": "An array of strings that contain IP addresses that conform to the Allowed IP Ranges feature. Maximum 20 items."
+      "description": "An array of strings that contain IP addresses that conform to the Allowed IP Ranges feature."
     },
     "app-manifests.v1.settings.event_subscriptions": {
       "type": "object",
