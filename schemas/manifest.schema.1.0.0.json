@@ -1252,7 +1252,7 @@
       }
     },
     "app-manifests.v1.mcp_servers": {
-      "description": "Declares the MCP servers used by the app, keyed by a server key of 1 to 25 letters, digits, spaces, underscores or hyphens. Maximum of 30 servers.",
+      "description": "Declares the MCP servers used by the app, keyed by a server key of 1 to 25 characters. Maximum of 30 servers.",
       "type": "object",
       "maxProperties": 30,
       "additionalProperties": false,
