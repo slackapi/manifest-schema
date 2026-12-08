@@ -1433,6 +1433,15 @@
                         },
                         "headers": {
                           "type": "object"
+                        },
+                        "body": {
+                          "type": "object",
+                          "description": "An object of the request body."
+                        },
+                        "http_method_type": {
+                          "type": "string",
+                          "enum": ["GET", "POST"],
+                          "description": "Can be either GET or POST."
                         }
                       },
                       "additionalProperties": false
@@ -1479,7 +1488,7 @@
           "$ref": "#/definitions/app-manifests.v2.hermes.third_party_auth.providers.oauth2"
         }
       },
-      "description": "Declares the oauth configurations used by the app.",
+      "description": "Declares the OAuth configuration used by the app.",
       "additionalProperties": false
     },
     "app-manifests.v1.mcp_servers": {

@@ -363,3 +363,18 @@ class TestManifestV1Schema:
         except ValidationError as e:
             # THEN
             assert False, f"validation failed: {e}"
+
+    def test_invalid_external_auth_providers_http_method_type(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        identity_config = manifest["external_auth_providers"]["oauth2"]["github"]["options"][
+            "identity_config"
+        ]
+        identity_config["http_method_type"] = "PUT"
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "http_method_type" in e.value.absolute_path
+        assert e.value.validator == "enum"
