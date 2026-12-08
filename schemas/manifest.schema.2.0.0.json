@@ -792,7 +792,7 @@
         "type": "string",
         "pattern": "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])(\\/(3[0-2]|[1-2][0-9]|[0-9]))?$"
       },
-      "description": "An array of strings that contain IP addresses that conform to the Allowed IP Ranges feature."
+      "description": "An array of strings that contain IP addresses that conform to the Allowed IP Ranges feature. Maximum 50 items."
     },
     "app-manifests.v1.settings.event_subscriptions": {
       "type": "object",
@@ -811,7 +811,7 @@
             "type": "string",
             "maxLength": 50
           },
-          "description": "An array of strings matching the event types you want to the app to subscribe to on behalf of authorized users. A maximum of 100 event types can be used."
+          "description": "An array of strings matching the event types you want the app to subscribe to on behalf of authorized users. A maximum of 100 event types can be used."
         },
         "bot_events": {
           "uniqueItems": true,
@@ -821,7 +821,7 @@
             "type": "string",
             "maxLength": 50
           },
-          "description": "An array of strings matching the event types you want to the app to subscribe to. A maximum of 100 event types can be used."
+          "description": "An array of strings matching the event types you want the app to subscribe to. A maximum of 100 event types can be used."
         },
         "metadata_subscriptions": {
           "uniqueItems": true,
@@ -855,7 +855,7 @@
           "type": "boolean"
         }
       },
-      "description": "An object with a single boolean property, incoming_webhooks_enabled, that maps to Enabling incoming webhooks via your app settings.",
+      "description": "An object with a single boolean property, incoming_webhooks_enabled. Manifest validation accepts this field, but it has no effect: it doesn't turn on incoming webhooks, and it isn't included when the manifest is exported. Turn on incoming webhooks in your app settings instead.",
       "additionalProperties": false
     },
     "app-manifests.v1.settings.interactivity": {
@@ -1498,7 +1498,7 @@
           "additionalProperties": false
         }
       },
-      "description": "Declares the oauth configurations used by the app.",
+      "description": "A map of OAuth 2.0 providers, keyed by a provider key of your choosing. The provider key is how other parts of the manifest refer to the provider, such as mcp_servers.<server_key>.auth_provider_key.",
       "default": {
         "your_oauth2_id": {
           "provider_type": "CUSTOM",
@@ -1516,7 +1516,7 @@
           "$ref": "#/definitions/app-manifests.v2.hermes.third_party_auth.providers.oauth2"
         }
       },
-      "description": "Declares the OAuth configuration used by the app.",
+      "description": "Declares the OAuth configuration used by the app. Contains a single oauth2 object.",
       "additionalProperties": false
     },
     "app-manifests.v2.compliance.certifications": {
@@ -1556,7 +1556,7 @@
     },
     "app-manifests.v1.mcp_servers": {
       "type": "object",
-      "description": "Declares the MCP servers used by the app, keyed by a server key of 1 to 25 characters. Maximum of 30 servers.",
+      "description": "Declares the MCP servers used by the app, keyed by a server key of 1 to 25 characters. A server key can contain only letters, digits, spaces, underscores (_), and hyphens (-), so a key such as foo.bar is rejected. Maximum of 30 servers.",
       "maxProperties": 30,
       "additionalProperties": false,
       "patternProperties": {
