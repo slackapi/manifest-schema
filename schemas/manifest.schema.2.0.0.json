@@ -955,44 +955,54 @@
         "type": {
           "type": "string",
           "title": "Slack  primitive type",
-          "enum": [
+          "description": "String type.",
+          "pattern": "^(array|boolean|integer|number|object|string|slack#/types/.+|#/types/.+)$",
+          "examples": [
+            "array",
+            "boolean",
             "integer",
             "number",
-            "boolean",
-            "string",
             "object",
-            "array",
-            "slack#/types/user_context",
-            "slack#/types/user_permission",
-            "slack#/types/user_id",
-            "slack#/types/channel_id",
-            "slack#/types/usergroup_id",
-            "slack#/types/timestamp",
             "slack#/types/blocks",
+            "slack#/types/canvas_id",
+            "slack#/types/canvas_template_id",
+            "slack#/types/channel_id",
             "slack#/types/credential/oauth2",
             "slack#/types/date",
+            "slack#/types/expanded_rich_text",
+            "slack#/types/file_id",
             "slack#/types/interactivity",
-            "slack#/types/rich_text",
-            "slack#/types/form_input",
-            "slack#/types/form_input_object",
+            "slack#/types/list_id",
+            "slack#/types/message_context",
             "slack#/types/message_ts",
-            "slack#/types/message_context"
+            "slack#/types/rich_text",
+            "slack#/types/team_id",
+            "slack#/types/timestamp",
+            "slack#/types/user_context",
+            "slack#/types/user_id",
+            "slack#/types/usergroup_id",
+            "string"
           ]
         },
         "title": {
-          "type": "string"
+          "type": "string",
+          "description": "String title of the type."
         },
         "description": {
-          "type": "string"
+          "type": "string",
+          "description": "String description of the type."
         },
         "is_required": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Boolean indicating if the type is required."
         },
         "is_hidden": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Boolean indicating if the type is hidden."
         },
         "hint": {
-          "type": "string"
+          "type": "string",
+          "description": "String hint for the type."
         }
       },
       "additionalProperties": true
@@ -1006,7 +1016,7 @@
       },
       "minProperties": 0,
       "maxProperties": 50,
-      "description": "Declare the types the app provides",
+      "description": "Declare the types the app provides, keyed by type name. Max 50 types, and each type name has a maximum length of 100 characters.",
       "default": {
         "your_type_name": {
           "type": "string"
