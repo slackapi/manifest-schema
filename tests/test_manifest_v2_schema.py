@@ -398,3 +398,49 @@ class TestManifestV2Schema:
         # THEN
         assert "compliance" in e.value.absolute_path
         assert e.value.validator == "additionalProperties"
+
+    @pytest.mark.parametrize(
+        "field,value",
+        [
+            *[
+                ("fedramp_authorization", value)
+                for value in ["None", "Customer Responsibility", "Low", "Moderate", "High"]
+            ],
+            *[
+                ("dod_srg_ilx", value)
+                for value in ["None", "Customer Responsibility", "IL2", "IL4", "IL5", "IL6"]
+            ],
+            *[("itar_compliant", value) for value in ["Yes", "No", "Customer Responsibility"]],
+        ],
+    )
+    def test_compliance_values(self, field, value):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["compliance"][field] = value
+        try:
+            # WHEN
+            validate(manifest, schema)
+        except ValidationError as e:
+            # THEN
+            assert False, f"validation failed: {e}"
+
+    @pytest.mark.parametrize(
+        "field,value",
+        [
+            ("fedramp_authorization", "Bogus"),
+            ("dod_srg_ilx", "IL3"),
+            ("itar_compliant", "Maybe"),
+        ],
+    )
+    def test_invalid_compliance_values(self, field, value):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["compliance"][field] = value
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert field in e.value.absolute_path
+        assert e.value.validator == "enum"

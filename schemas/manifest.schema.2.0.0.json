@@ -1522,15 +1522,31 @@
       "properties": {
         "fedramp_authorization": {
           "type": "string",
-          "description": "String; FedRAMP certification."
+          "enum": [
+            "None",
+            "Customer Responsibility",
+            "Low",
+            "Moderate",
+            "High"
+          ],
+          "description": "String; FedRAMP certification. One of None, Customer Responsibility, Low, Moderate, or High."
         },
         "dod_srg_ilx": {
           "type": "string",
-          "description": "String; Department of Defense (DoD) Cloud Computing Security Requirements Guide (SRG)."
+          "enum": [
+            "None",
+            "Customer Responsibility",
+            "IL2",
+            "IL4",
+            "IL5",
+            "IL6"
+          ],
+          "description": "String; Department of Defense (DoD) Cloud Computing Security Requirements Guide (SRG) impact level. One of None, Customer Responsibility, IL2, IL4, IL5, or IL6."
         },
         "itar_compliant": {
           "type": "string",
-          "description": "String; ITAR compliance."
+          "enum": ["Yes", "No", "Customer Responsibility"],
+          "description": "String; ITAR compliance. One of Yes, No, or Customer Responsibility."
         }
       },
       "description": "Compliance certifications for GovSlack.",
