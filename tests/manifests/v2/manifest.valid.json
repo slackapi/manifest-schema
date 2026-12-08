@@ -162,7 +162,46 @@
       ]
     }
   },
+  "datastores": {
+    "drafts": {
+      "primary_key": "id",
+      "time_to_live_attribute": "expire_ts",
+      "attributes": {
+        "id": {
+          "type": "string"
+        },
+        "expire_ts": {
+          "type": "slack#/types/timestamp"
+        }
+      }
+    }
+  },
   "outgoing_domains": [],
+  "external_auth_providers": {
+    "oauth2": {
+      "github": {
+        "provider_type": "CUSTOM",
+        "options": {
+          "client_id": "Your Client ID",
+          "provider_name": "GitHub",
+          "authorization_url": "https://github.com/login/oauth/authorize",
+          "token_url": "https://github.com/login/oauth/access_token",
+          "scope": ["read:user"],
+          "identity_config": {
+            "url": "https://api.github.com/user",
+            "account_identifier": "$.login",
+            "headers": {
+              "Accept": "application/vnd.github+json"
+            },
+            "body": {
+              "fields": "login"
+            },
+            "http_method_type": "GET"
+          }
+        }
+      }
+    }
+  },
   "mcp_servers": {
     "dashboards": {
       "url": "https://example.com/mcp",

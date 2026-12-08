@@ -1267,6 +1267,11 @@
               "type": "string",
               "minLength": 1
             },
+            "time_to_live_attribute": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A string that represents the time to live attribute. See Delete items automatically in the datastore documentation for more information."
+            },
             "attributes": {
               "type": "object",
               "patternProperties": {
@@ -1309,7 +1314,7 @@
       },
       "minProperties": 0,
       "maxProperties": 10,
-      "description": "Declares the datastores used by the app.",
+      "description": "Declares the datastores used by the app. Max 10.",
       "default": {
         "your_datastore_id": {
           "primary_key": "Your Primary Key",
@@ -1326,13 +1331,13 @@
       "uniqueItems": true,
       "type": "array",
       "minItems": 0,
-      "maxItems": 10,
+      "maxItems": 100,
       "items": {
         "type": "string",
-        "pattern": "^(?![\\.\\-])([-a-z0-9\\.])+([a-z0-9])$",
-        "maxLength": 50
+        "pattern": "^(?![\\.\\-])([-a-zA-Z0-9\\.])+([a-zA-Z0-9])$",
+        "maxLength": 100
       },
-      "description": "Allowed Egress Domains for the Hosted App"
+      "description": "An array of accepted egress domains for an app with function_runtime = slack. Each string item must follow the pattern ^(?![\\.\\-])([-a-zA-Z0-9\\.])+([a-zA-Z0-9])$ and has a maximum length of 100 characters. Max 100 items."
     },
     "app-manifests.v2.hermes.third_party_auth.providers.oauth2": {
       "type": "object",
@@ -1428,6 +1433,15 @@
                         },
                         "headers": {
                           "type": "object"
+                        },
+                        "body": {
+                          "type": "object",
+                          "description": "An object of the request body."
+                        },
+                        "http_method_type": {
+                          "type": "string",
+                          "enum": ["GET", "POST"],
+                          "description": "Can be either GET or POST."
                         }
                       },
                       "additionalProperties": false
@@ -1474,7 +1488,7 @@
           "$ref": "#/definitions/app-manifests.v2.hermes.third_party_auth.providers.oauth2"
         }
       },
-      "description": "Declares the oauth configurations used by the app.",
+      "description": "Declares the OAuth configuration used by the app.",
       "additionalProperties": false
     },
     "app-manifests.v1.mcp_servers": {
