@@ -773,7 +773,8 @@
         "request_url": {
           "type": "string",
           "pattern": "^https?:\\/\\/",
-          "maxLength": 3500
+          "maxLength": 3500,
+          "description": "A string containing the full https URL that acts as the Events API request URL. If set, you'll need to manually verify the Request URL in the App Manifest section of your app's settings. Maximum length is 3500 characters."
         },
         "user_events": {
           "type": "array",
@@ -782,7 +783,8 @@
             "maxLength": 50
           },
           "maxItems": 100,
-          "uniqueItems": true
+          "uniqueItems": true,
+          "description": "An array of strings matching the event types you want to the app to subscribe to on behalf of authorized users. A maximum of 100 event types can be used."
         },
         "bot_events": {
           "type": "array",
@@ -791,7 +793,8 @@
             "maxLength": 50
           },
           "maxItems": 100,
-          "uniqueItems": true
+          "uniqueItems": true,
+          "description": "An array of strings matching the event types you want to the app to subscribe to. A maximum of 100 event types can be used."
         },
         "metadata_subscriptions": {
           "type": "array",
@@ -811,9 +814,11 @@
           },
           "minItems": 1,
           "maxItems": 20,
-          "uniqueItems": true
+          "uniqueItems": true,
+          "description": "An array of objects that contain two required properties: a string app_id and a string event_type. A maximum of 20 subscriptions can be included in this array, and each event_type has a maximum length of 50 characters."
         }
-      }
+      },
+      "description": "A subgroup of settings that describe Events API configuration for the app."
     },
     "app-manifests.v1.settings.incoming_webhooks": {
       "type": "object",

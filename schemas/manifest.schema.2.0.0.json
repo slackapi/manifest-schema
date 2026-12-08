@@ -796,7 +796,7 @@
           "type": "string",
           "pattern": "^https?:\\/\\/",
           "maxLength": 3500,
-          "description": "A string containing the full https URL that acts as the Events API request URL. If set, you'll need to manually verify the Request URL in the App Manifest section of App Management."
+          "description": "A string containing the full https URL that acts as the Events API request URL. If set, you'll need to manually verify the Request URL in the App Manifest section of your app's settings. Maximum length is 3500 characters."
         },
         "user_events": {
           "uniqueItems": true,
@@ -836,7 +836,8 @@
               }
             },
             "additionalProperties": false
-          }
+          },
+          "description": "An array of objects that contain two required properties: a string app_id and a string event_type. A maximum of 20 subscriptions can be included in this array, and each event_type has a maximum length of 50 characters."
         }
       },
       "description": "A subgroup of settings that describe Events API configuration for the app.",
