@@ -570,6 +570,7 @@
     },
     "app-manifests.v1.features.rich_previews": {
       "type": "object",
+      "required": ["entity_types"],
       "description": "A subgroup of settings that describe rich previews configuration.",
       "additionalProperties": false,
       "properties": {
