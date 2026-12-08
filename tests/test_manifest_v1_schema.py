@@ -378,3 +378,15 @@ class TestManifestV1Schema:
         # THEN
         assert "http_method_type" in e.value.absolute_path
         assert e.value.validator == "enum"
+
+    def test_invalid_compliance(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["compliance"]["hipaa"] = "yes"
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "compliance" in e.value.absolute_path
+        assert e.value.validator == "additionalProperties"
