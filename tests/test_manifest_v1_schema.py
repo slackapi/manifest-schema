@@ -318,3 +318,15 @@ class TestManifestV1Schema:
         except ValidationError as e:
             # THEN
             assert False, f"validation failed: {e}"
+
+    def test_invalid_datastores_time_to_live_attribute(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["datastores"]["drafts"]["time_to_live_attribute"] = ""
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "time_to_live_attribute" in e.value.absolute_path
+        assert e.value.validator == "minLength"
