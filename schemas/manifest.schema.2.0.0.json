@@ -1062,7 +1062,7 @@
       },
       "minProperties": 0,
       "maxProperties": 250,
-      "description": "Make functionality of your app reusable.",
+      "description": "Make functionality of your app reusable. Max 250.",
       "default": {
         "your_callback_id": {
           "title": "Your Function Title",
