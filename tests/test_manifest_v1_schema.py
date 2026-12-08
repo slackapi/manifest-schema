@@ -421,6 +421,32 @@ class TestManifestV1Schema:
     @pytest.mark.parametrize(
         "field,value",
         [
+            *[
+                ("fedramp_authorization", value)
+                for value in ["None", "Customer Responsibility", "Low", "Moderate", "High"]
+            ],
+            *[
+                ("dod_srg_ilx", value)
+                for value in ["None", "Customer Responsibility", "IL2", "IL4", "IL5", "IL6"]
+            ],
+            *[("itar_compliant", value) for value in ["Yes", "No", "Customer Responsibility"]],
+        ],
+    )
+    def test_compliance_values(self, field, value):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["compliance"][field] = value
+        try:
+            # WHEN
+            validate(manifest, schema)
+        except ValidationError as e:
+            # THEN
+            assert False, f"validation failed: {e}"
+
+    @pytest.mark.parametrize(
+        "field,value",
+        [
             ("fedramp_authorization", "Bogus"),
             ("dod_srg_ilx", "IL3"),
             ("itar_compliant", "Maybe"),
