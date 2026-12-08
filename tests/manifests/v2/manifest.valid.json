@@ -162,6 +162,20 @@
       ]
     }
   },
+  "datastores": {
+    "drafts": {
+      "primary_key": "id",
+      "time_to_live_attribute": "expire_ts",
+      "attributes": {
+        "id": {
+          "type": "string"
+        },
+        "expire_ts": {
+          "type": "slack#/types/timestamp"
+        }
+      }
+    }
+  },
   "outgoing_domains": [],
   "mcp_servers": {
     "dashboards": {

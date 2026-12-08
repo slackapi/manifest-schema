@@ -1267,6 +1267,11 @@
               "type": "string",
               "minLength": 1
             },
+            "time_to_live_attribute": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A string that represents the time to live attribute. See Delete items automatically in the datastore documentation for more information."
+            },
             "attributes": {
               "type": "object",
               "patternProperties": {
@@ -1309,7 +1314,7 @@
       },
       "minProperties": 0,
       "maxProperties": 10,
-      "description": "Declares the datastores used by the app.",
+      "description": "Declares the datastores used by the app. Max 10.",
       "default": {
         "your_datastore_id": {
           "primary_key": "Your Primary Key",
