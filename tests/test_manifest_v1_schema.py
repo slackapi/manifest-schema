@@ -144,3 +144,67 @@ class TestManifestV1Schema:
             validate(manifest, schema)
         # THEN
         assert "agent_tasks_enabled" in e.value.absolute_path
+
+    @pytest.mark.parametrize(
+        "mcp_servers,validator",
+        [
+            (
+                {"a" * 26: {"url": "https://example.com/mcp", "auth_type": "no_auth"}},
+                "additionalProperties",
+            ),
+            (
+                {
+                    f"server_{i}": {"url": "https://example.com/mcp", "auth_type": "no_auth"}
+                    for i in range(31)
+                },
+                "maxProperties",
+            ),
+            (
+                {
+                    "dashboards": {
+                        "url": "https://example.com/mcp",
+                        "auth_type": "no_auth",
+                        "description": "a" * 81,
+                    }
+                },
+                "maxLength",
+            ),
+            (
+                {
+                    "dashboards": {
+                        "url": "https://example.com/mcp",
+                        "auth_type": "no_auth",
+                        "icon_emoji": "a" * 101,
+                    }
+                },
+                "maxLength",
+            ),
+            ({"dashboards": {"url": "", "auth_type": "no_auth"}}, "minLength"),
+        ],
+    )
+    def test_invalid_mcp_servers(self, mcp_servers, validator):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["mcp_servers"] = mcp_servers
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "mcp_servers" in e.value.absolute_path
+        assert e.value.validator == validator
+
+    def test_mcp_servers_limits(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["mcp_servers"] = {
+            f"{i:02d}" + "a" * 23: {"url": "https://example.com/mcp", "auth_type": "no_auth"}
+            for i in range(30)
+        }
+        # WHEN
+        try:
+            validate(manifest, schema)
+        except ValidationError as e:
+            # THEN
+            assert False, f"validation failed: {e}"

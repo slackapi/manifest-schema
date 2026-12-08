@@ -73,5 +73,20 @@
     "org_deploy_enabled": false,
     "socket_mode_enabled": true,
     "token_rotation_enabled": false
+  },
+  "mcp_servers": {
+    "dashboards": {
+      "url": "https://example.com/mcp",
+      "auth_type": "dynamic_client_registration",
+      "description": "Query dashboards and metrics",
+      "icon_emoji": ":bar_chart:",
+      "headers": {
+        "X-Team": "example"
+      }
+    },
+    "local_tools": {
+      "url": "http://mcp.example.com/mcp",
+      "auth_type": "no_auth"
+    }
   }
 }
