@@ -708,7 +708,7 @@
         "maxLength": 2500,
         "_note": "Not including a regex bc currently we accept anything like '://asdf'"
       },
-      "description": "An array of strings containing OAuth redirect URLs. A maximum of 1000 redirect URLs can be included in this array."
+      "description": "An array of strings containing OAuth redirect URLs. A maximum of 1000 redirect URLs can be included in this array, and each URL has a maximum length of 2500 characters."
     },
     "app-manifests.v1.oauth_config.scopes": {
       "type": "object",
@@ -720,7 +720,7 @@
             "type": "string",
             "maxLength": 50
           },
-          "description": "An array of strings containing user scopes to request upon app installation. A maximum of 255 scopes can included in this array."
+          "description": "An array of strings containing user scopes to request upon app installation. A maximum of 255 scopes can be included in this array."
         },
         "bot": {
           "type": "array",
@@ -729,7 +729,7 @@
             "type": "string",
             "maxLength": 50
           },
-          "description": "An array of strings containing bot scopes to request upon app installation. A maximum of 255 scopes can included in this array."
+          "description": "An array of strings containing bot scopes to request upon app installation. A maximum of 255 scopes can be included in this array."
         },
         "user_optional": {
           "type": "array",
@@ -738,7 +738,7 @@
             "type": "string",
             "maxLength": 50
           },
-          "description": "An array of strings containing optional user scopes to request upon app installation. A maximum of 255 scopes can included in this array."
+          "description": "An array of strings containing optional user scopes. Optional scopes must also be listed in the corresponding user fields. A maximum of 255 scopes can be included in this array."
         },
         "bot_optional": {
           "type": "array",
@@ -747,7 +747,7 @@
             "type": "string",
             "maxLength": 50
           },
-          "description": "An array of strings containing optional bot scopes to request upon app installation. A maximum of 255 scopes can included in this array."
+          "description": "An array of strings containing optional bot scopes. Optional scopes must also be listed in the corresponding bot fields. A maximum of 255 scopes can be included in this array."
         }
       },
       "description": "A subgroup of settings that describe permission scopes configuration.",
@@ -763,10 +763,16 @@
           "$ref": "#/definitions/app-manifests.v1.oauth_config.scopes"
         },
         "token_management_enabled": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "A boolean that indicates if token management should be enabled."
         },
         "pkce_enabled": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not PKCE is enabled for the OAuth flow."
+        },
+        "is_enterprise_managed_auth_supported": {
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not the app supports enterprise-managed authorization."
         }
       },
       "description": "A group of settings describing OAuth configuration for the app.",
@@ -781,7 +787,7 @@
         "type": "string",
         "pattern": "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])(\\/(3[0-2]|[1-2][0-9]|[0-9]))?$"
       },
-      "description": "An array of strings that contain IP addresses that conform to the Allowed IP Ranges feature"
+      "description": "An array of strings that contain IP addresses that conform to the Allowed IP Ranges feature."
     },
     "app-manifests.v1.settings.event_subscriptions": {
       "type": "object",
@@ -790,7 +796,7 @@
           "type": "string",
           "pattern": "^https?:\\/\\/",
           "maxLength": 3500,
-          "description": "A string containing the full https URL that acts as the Events API request URL. If set, you'll need to manually verify the Request URL in the App Manifest section of App Management."
+          "description": "A string containing the full https URL that acts as the Events API request URL. If set, you'll need to manually verify the Request URL in the App Manifest section of your app's settings. Maximum length is 3500 characters."
         },
         "user_events": {
           "uniqueItems": true,
@@ -830,7 +836,8 @@
               }
             },
             "additionalProperties": false
-          }
+          },
+          "description": "An array of objects that contain two required properties: a string app_id and a string event_type. A maximum of 20 subscriptions can be included in this array, and each event_type has a maximum length of 50 characters."
         }
       },
       "description": "A subgroup of settings that describe Events API configuration for the app.",
@@ -843,7 +850,7 @@
           "type": "boolean"
         }
       },
-      "description": "Incoming Webhooks settings",
+      "description": "An object with a single boolean property, incoming_webhooks_enabled, that maps to Enabling incoming webhooks via your app settings.",
       "additionalProperties": false
     },
     "app-manifests.v1.settings.interactivity": {
@@ -858,13 +865,13 @@
           "type": "string",
           "pattern": "^https?:\\/\\/",
           "maxLength": 3500,
-          "description": "A string containing the full https URL that acts as the interactive Request URL."
+          "description": "A string containing the full https URL that acts as the interactive Request URL. Maximum length is 3500 characters."
         },
         "message_menu_options_url": {
           "type": "string",
           "pattern": "^https?:\\/\\/",
           "maxLength": 3500,
-          "description": "A string containing the full https URL that acts as the interactive Options Load URL."
+          "description": "A string containing the full https URL that acts as the interactive Options Load URL. Maximum length is 3500 characters."
         }
       },
       "description": "A subgroup of settings that describe interactivity configuration for the app.",
@@ -876,10 +883,12 @@
         "initiate_uri": {
           "type": "string",
           "pattern": "^https:\\/\\/",
-          "maxLength": 3500
+          "maxLength": 3500,
+          "description": "A string that follows the pattern ^https:\\/\\/ and indicates the URI. Maximum length is 3500 characters."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "An object that indicates the use of SIWS Links."
     },
     "app-manifests.v1.settings.schema": {
       "type": "object",
@@ -888,7 +897,8 @@
           "$ref": "#/definitions/app-manifests.v1.settings.allowed_ip_address_ranges"
         },
         "app_level_token_rotation_enabled": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not app-level token rotation is enabled."
         },
         "event_subscriptions": {
           "$ref": "#/definitions/app-manifests.v1.settings.event_subscriptions"
@@ -901,17 +911,19 @@
         },
         "org_deploy_enabled": {
           "type": "boolean",
-          "description": "A boolean that specifies whether or not org-wide deploy is enabled."
+          "description": "A boolean that specifies whether or not organization-wide deployment is enabled. Must be true if the manifest includes functions, workflows, datastores, types, outgoing_domains, or events. It must also be true if settings.function_runtime is slack, settings.is_hosted is set, oauth_config.token_management_enabled is false, or oauth_config.is_enterprise_managed_auth_supported is true."
         },
         "socket_mode_enabled": {
           "type": "boolean",
           "description": "A boolean that specifies whether or not Socket Mode is enabled."
         },
         "is_hosted": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "A boolean that indicates if the app is hosted by Slack."
         },
         "token_rotation_enabled": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not token rotation is enabled."
         },
         "siws_links": {
           "$ref": "#/definitions/app-manifests.v1.settings.siws_links"
@@ -920,13 +932,15 @@
           "type": "string"
         },
         "function_runtime": {
-          "type": "string"
+          "type": "string",
+          "description": "A string that indicates the runtime of any functions declared in the manifest. Possible values are remote for a self-hosted app or slack for an app built with the Deno Slack SDK."
         },
         "is_mcp_enabled": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not MCP is enabled for the app."
         }
       },
-      "description": "A group of settings corresponding to the Settings section of the app config pages.",
+      "description": "A group of settings corresponding to the Settings section of an app's configuration pages.",
       "additionalProperties": false
     },
     "app-manifests.v1.hermes.types.type": {
@@ -1047,8 +1061,8 @@
         }
       },
       "minProperties": 0,
-      "maxProperties": 50,
-      "description": "Make functionality of your app reusable.",
+      "maxProperties": 250,
+      "description": "Make functionality of your app reusable. Max 250.",
       "default": {
         "your_callback_id": {
           "title": "Your Function Title",
@@ -1232,8 +1246,8 @@
         }
       },
       "minProperties": 0,
-      "maxProperties": 50,
-      "description": "Declare the workflow functions the app provides.",
+      "maxProperties": 100,
+      "description": "Declare the workflow the app provides. Max 100.",
       "default": {
         "your_workflow_id": {
           "title": "Your Workflow Title",

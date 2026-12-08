@@ -63,7 +63,8 @@
   "oauth_config": {
     "scopes": {
       "bot": ["chat:write", "chat:write.public"]
-    }
+    },
+    "is_enterprise_managed_auth_supported": false
   },
   "settings": {
     "interactivity": {
