@@ -1326,13 +1326,13 @@
       "uniqueItems": true,
       "type": "array",
       "minItems": 0,
-      "maxItems": 10,
+      "maxItems": 100,
       "items": {
         "type": "string",
-        "pattern": "^(?![\\.\\-])([-a-z0-9\\.])+([a-z0-9])$",
-        "maxLength": 50
+        "pattern": "^(?![\\.\\-])([-a-zA-Z0-9\\.])+([a-zA-Z0-9])$",
+        "maxLength": 100
       },
-      "description": "Allowed Egress Domains for the Hosted App"
+      "description": "An array of accepted egress domains for an app with function_runtime = slack. Each string item must follow the pattern ^(?![\\.\\-])([-a-zA-Z0-9\\.])+([a-zA-Z0-9])$ and has a maximum length of 100 characters. Max 100 items."
     },
     "app-manifests.v2.hermes.third_party_auth.providers.oauth2": {
       "type": "object",
