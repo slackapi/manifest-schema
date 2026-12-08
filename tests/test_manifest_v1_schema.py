@@ -180,6 +180,20 @@ class TestManifestV1Schema:
                 "maxLength",
             ),
             ({"dashboards": {"url": "", "auth_type": "no_auth"}}, "minLength"),
+            (
+                {"foo.bar": {"url": "https://example.com/mcp", "auth_type": "no_auth"}},
+                "additionalProperties",
+            ),
+            (
+                {
+                    "dashboards": {
+                        "url": "https://example.com/mcp",
+                        "auth_type": "manual_auth",
+                        "auth_provider_key": "",
+                    }
+                },
+                "minLength",
+            ),
         ],
     )
     def test_invalid_mcp_servers(self, mcp_servers, validator):

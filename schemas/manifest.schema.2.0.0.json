@@ -1371,11 +1371,11 @@
     },
     "app-manifests.v1.mcp_servers": {
       "type": "object",
-      "description": "Declares the MCP servers used by the app, keyed by a server key of 1 to 25 characters. Maximum of 30 servers.",
+      "description": "Declares the MCP servers used by the app, keyed by a server key of 1 to 25 letters, digits, spaces, underscores or hyphens. Maximum of 30 servers.",
       "maxProperties": 30,
       "additionalProperties": false,
       "patternProperties": {
-        "^.{1,25}$": {
+        "^[a-zA-Z0-9\\s_-]{1,25}$": {
           "type": "object",
           "required": ["url", "auth_type"],
           "properties": {
@@ -1397,6 +1397,7 @@
             },
             "auth_provider_key": {
               "type": "string",
+              "minLength": 1,
               "maxLength": 255,
               "description": "A string referencing the key of an external auth provider to use for authentication. Maximum length is 255 characters."
             },
