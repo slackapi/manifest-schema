@@ -175,7 +175,7 @@
       "properties": {
         "agent_tasks_enabled": {
           "type": "boolean",
-          "description": "A boolean that specifies whether or not the Tasks tab is enabled for all installs of the agent. The Tasks tab requires the Agent messaging experience. It's on by default, and is only turned off if explicitly set to false."
+          "description": "A boolean that specifies whether or not the Tasks tab is enabled for all installs of your agent. The Tasks tab requires the Agent messaging experience. The Tasks tab is on by default, and is only turned off if explicitly set to false."
         },
         "home_tab_enabled": {
           "type": "boolean",
@@ -190,7 +190,7 @@
           "description": "A boolean that specifies whether or not the users can send messages to your app in the Messages tab of your App Home."
         }
       },
-      "description": "A group of settings corresponding to the Features section of the app config pages.",
+      "description": "A subgroup of settings that describe App Home configuration.",
       "additionalProperties": false
     },
     "app-manifests.v1.features.bot_user": {
@@ -426,12 +426,12 @@
         "assistant_description": {
           "type": "string",
           "maxLength": 300,
-          "description": "A string that describes the app assistant."
+          "description": "A string description of the app assistant. Maximum length is 300 characters."
         },
         "suggested_prompts": {
           "type": "array",
           "maxItems": 4,
-          "description": "An array of pre-written prompts designed to guide users when interacting with the app assistant.",
+          "description": "An array of hard-coded prompts for the app assistant container to prompt a user. Each object in the array contains a string title and string message property. A maximum of 4 prompts can be included in this array.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -450,7 +450,7 @@
         },
         "actions": {
           "type": "array",
-          "description": "Quick actions surfaced in the assistant UI.",
+          "description": "An array of action objects available in the assistant container. Each object contains a string name and string description property.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -471,18 +471,18 @@
     },
     "app-manifests.v1.features.agent_view": {
       "type": "object",
-      "description": "Settings related to agent view for apps using agent features.",
+      "description": "Settings related to the agent view for apps using AI features.",
       "additionalProperties": false,
       "properties": {
         "agent_description": {
           "type": "string",
           "maxLength": 300,
-          "description": "A description specific to the agent, used to communicate to end users what agent functionality the app provides."
+          "description": "A string description of the agent. Maximum length is 300 characters."
         },
         "suggested_prompts": {
           "type": "array",
           "maxItems": 4,
-          "description": "An array of pre-written prompts designed to guide users when interacting with the agent.",
+          "description": "An array of hard-coded prompts for the agent container to prompt a user. Each object in the array contains a string title and string message property. A maximum of 4 prompts can be included in this array.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -501,7 +501,7 @@
         },
         "actions": {
           "type": "array",
-          "description": "Quick actions surfaced in the agent UI.",
+          "description": "An array of action objects available in the agent container. Each object contains a string name and string description property.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -522,23 +522,23 @@
     },
     "app-manifests.v1.features.code_channels": {
       "type": "object",
-      "description": "Settings for apps that create code channels: dedicated channels where an agent collaborates with a user on a task.",
+      "description": "A subgroup of settings that describe code channels configuration.",
       "additionalProperties": false,
       "properties": {
         "enabled": {
           "type": "boolean",
-          "description": "A boolean that specifies whether or not code channels are enabled for the app."
+          "description": "A boolean that specifies whether or not code channels are enabled for the app. When true, your app receives app_mention events and can call the agents.conversations.* API methods."
         },
         "slash_command_url": {
           "type": "string",
           "format": "uri",
           "maxLength": 3000,
           "pattern": "^https?://",
-          "description": "The URL where Slack delivers invocations of the agent's runtime-registered code channel slash commands. Must be an http:// or https:// URL, at most 3000 characters. Not required for Socket Mode or hosted apps."
+          "description": "A string containing the https URL where Slack delivers invocations of your agent's runtime-registered slash commands. Not needed for Socket Mode or hosted apps. Maximum length is 3000 characters."
         },
         "suppress_mention_ephemeral": {
           "type": "boolean",
-          "description": "A boolean that specifies whether or not Slack skips showing the user an ephemeral prompt when they mention the app. When true, the app receives app_mention events directly and decides whether to reply in place or create a code channel. Defaults to true."
+          "description": "A boolean that specifies whether or not Slack skips showing the user an ephemeral prompt when they mention your app. When true, your app receives app_mention events directly and decides whether to reply in place or create a code channel. Defaults to true."
         }
       }
     },
