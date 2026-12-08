@@ -417,3 +417,23 @@ class TestManifestV1Schema:
         # THEN
         assert "compliance" in e.value.absolute_path
         assert e.value.validator == "additionalProperties"
+
+    @pytest.mark.parametrize(
+        "field,value",
+        [
+            ("fedramp_authorization", "Bogus"),
+            ("dod_srg_ilx", "IL3"),
+            ("itar_compliant", "Maybe"),
+        ],
+    )
+    def test_invalid_compliance_values(self, field, value):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["compliance"][field] = value
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert field in e.value.absolute_path
+        assert e.value.validator == "enum"
