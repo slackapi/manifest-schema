@@ -318,3 +318,63 @@ class TestManifestV1Schema:
         except ValidationError as e:
             # THEN
             assert False, f"validation failed: {e}"
+
+    def test_invalid_datastores_time_to_live_attribute(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["datastores"]["drafts"]["time_to_live_attribute"] = ""
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "time_to_live_attribute" in e.value.absolute_path
+        assert e.value.validator == "minLength"
+
+    @pytest.mark.parametrize(
+        "outgoing_domains,validator",
+        [
+            ([f"{i}.example.com" for i in range(101)], "maxItems"),
+            (["a" * 89 + ".example.com"], "maxLength"),
+            (["example.com", "example.com"], "uniqueItems"),
+            (["-example.com"], "pattern"),
+        ],
+    )
+    def test_invalid_outgoing_domains(self, outgoing_domains, validator):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["outgoing_domains"] = outgoing_domains
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "outgoing_domains" in e.value.absolute_path
+        assert e.value.validator == validator
+
+    def test_outgoing_domains_limits(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["outgoing_domains"] = [f"{i:03d}" + "A" * 85 + ".example.com" for i in range(100)]
+        # WHEN
+        try:
+            validate(manifest, schema)
+        except ValidationError as e:
+            # THEN
+            assert False, f"validation failed: {e}"
+
+    def test_invalid_external_auth_providers_http_method_type(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        identity_config = manifest["external_auth_providers"]["oauth2"]["github"]["options"][
+            "identity_config"
+        ]
+        identity_config["http_method_type"] = "PUT"
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "http_method_type" in e.value.absolute_path
+        assert e.value.validator == "enum"
