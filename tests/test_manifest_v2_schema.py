@@ -231,6 +231,7 @@ class TestManifestV2Schema:
             ),
             ("rich_previews", {"domain_allowlist": ["a" * 256]}, "maxLength"),
             ("rich_previews", {"slug": {"hide_display_id": "yes"}}, "type"),
+            ("rich_previews", {"entity_types": ["task"]}, "pattern"),
             ("search", {"search_filters_function_callback_id": "search_filters"}, "required"),
             (
                 "search",
