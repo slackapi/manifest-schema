@@ -708,7 +708,7 @@
         "maxLength": 2500,
         "_note": "Not including a regex bc currently we accept anything like '://asdf'"
       },
-      "description": "An array of strings containing OAuth redirect URLs. A maximum of 1000 redirect URLs can be included in this array."
+      "description": "An array of strings containing OAuth redirect URLs. A maximum of 1000 redirect URLs can be included in this array, and each URL has a maximum length of 2500 characters."
     },
     "app-manifests.v1.oauth_config.scopes": {
       "type": "object",
@@ -720,7 +720,7 @@
             "type": "string",
             "maxLength": 50
           },
-          "description": "An array of strings containing user scopes to request upon app installation. A maximum of 255 scopes can included in this array."
+          "description": "An array of strings containing user scopes to request upon app installation. A maximum of 255 scopes can be included in this array."
         },
         "bot": {
           "type": "array",
@@ -729,7 +729,7 @@
             "type": "string",
             "maxLength": 50
           },
-          "description": "An array of strings containing bot scopes to request upon app installation. A maximum of 255 scopes can included in this array."
+          "description": "An array of strings containing bot scopes to request upon app installation. A maximum of 255 scopes can be included in this array."
         },
         "user_optional": {
           "type": "array",
@@ -738,7 +738,7 @@
             "type": "string",
             "maxLength": 50
           },
-          "description": "An array of strings containing optional user scopes to request upon app installation. A maximum of 255 scopes can included in this array."
+          "description": "An array of strings containing optional user scopes. Optional scopes must also be listed in the corresponding user fields. A maximum of 255 scopes can be included in this array."
         },
         "bot_optional": {
           "type": "array",
@@ -747,7 +747,7 @@
             "type": "string",
             "maxLength": 50
           },
-          "description": "An array of strings containing optional bot scopes to request upon app installation. A maximum of 255 scopes can included in this array."
+          "description": "An array of strings containing optional bot scopes. Optional scopes must also be listed in the corresponding bot fields. A maximum of 255 scopes can be included in this array."
         }
       },
       "description": "A subgroup of settings that describe permission scopes configuration.",
@@ -763,10 +763,16 @@
           "$ref": "#/definitions/app-manifests.v1.oauth_config.scopes"
         },
         "token_management_enabled": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "A boolean that indicates if token management should be enabled."
         },
         "pkce_enabled": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not PKCE is enabled for the OAuth flow."
+        },
+        "is_enterprise_managed_auth_supported": {
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not the app supports enterprise-managed authorization."
         }
       },
       "description": "A group of settings describing OAuth configuration for the app.",
@@ -888,7 +894,8 @@
           "$ref": "#/definitions/app-manifests.v1.settings.allowed_ip_address_ranges"
         },
         "app_level_token_rotation_enabled": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not app-level token rotation is enabled."
         },
         "event_subscriptions": {
           "$ref": "#/definitions/app-manifests.v1.settings.event_subscriptions"
@@ -911,7 +918,8 @@
           "type": "boolean"
         },
         "token_rotation_enabled": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not token rotation is enabled."
         },
         "siws_links": {
           "$ref": "#/definitions/app-manifests.v1.settings.siws_links"

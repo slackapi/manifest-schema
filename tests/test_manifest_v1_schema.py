@@ -261,3 +261,14 @@ class TestManifestV1Schema:
         # THEN
         assert feature in e.value.absolute_path
         assert e.value.validator == validator
+
+    def test_invalid_oauth_config_enterprise_managed_auth(self):
+        # GIVEN
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["oauth_config"]["is_enterprise_managed_auth_supported"] = "false"
+        # WHEN
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+        # THEN
+        assert "is_enterprise_managed_auth_supported" in e.value.absolute_path
