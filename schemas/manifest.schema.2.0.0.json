@@ -591,6 +591,7 @@
         "entity_types": {
           "type": "array",
           "description": "An array of strings containing entity types for rich previews.",
+          "minItems": 1,
           "uniqueItems": true,
           "items": {
             "type": "string",

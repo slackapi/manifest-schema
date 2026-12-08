@@ -246,6 +246,7 @@ class TestManifestV1Schema:
             ),
             ("rich_previews", {"entity_types": ["task"]}, "pattern"),
             ("rich_previews", {"is_active": True}, "required"),
+            ("rich_previews", {"entity_types": []}, "minItems"),
             ("search", {"search_filters_function_callback_id": "search_filters"}, "required"),
             (
                 "search",
