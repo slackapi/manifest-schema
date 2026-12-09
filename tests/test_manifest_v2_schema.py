@@ -293,28 +293,25 @@ class TestManifestV2Schema:
 
     @pytest.mark.parametrize("type_name", ["#/types/time_off", "slack#/types/canvas_id"])
     def test_types_and_parameter_types(self, type_name):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.2.0.0.json")
         manifest = get_json("tests/manifests/v2/manifest.valid.json")
         manifest["types"] = {"time_off": {"type": type_name}}
         parameters = manifest["functions"]["review_approval"]["input_parameters"]["properties"]
         parameters["employee"]["type"] = type_name
-        # WHEN
+
         try:
             validate(manifest, schema)
         except ValidationError as e:
-            # THEN
             assert False, f"validation failed: {e}"
 
     def test_invalid_types_type(self):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.2.0.0.json")
         manifest = get_json("tests/manifests/v2/manifest.valid.json")
         manifest["types"] = {"time_off": {"type": "strng"}}
-        # WHEN
+
         with pytest.raises(ValidationError) as e:
             validate(manifest, schema)
-        # THEN
+
         assert "type" in e.value.absolute_path
         assert e.value.validator == "pattern"
 
