@@ -40,6 +40,9 @@
     "types": {
       "$ref": "#/definitions/app-manifests.v1.hermes.types"
     },
+    "events": {
+      "$ref": "#/definitions/app-manifests.v1.hermes.metadata_events"
+    },
     "external_auth_providers": {
       "$ref": "#/definitions/app-manifests.v2.hermes.third_party_auth.providers"
     },
@@ -1020,6 +1023,133 @@
       "default": {
         "your_type_name": {
           "type": "string"
+        }
+      }
+    },
+    "app-manifests.v1.hermes.metadata_events.event": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": true,
+      "properties": {
+        "type": {
+          "type": "string",
+          "pattern": "^(object|(?!slack)(\\w*#)\\/(\\w+)\\/(\\w+))$",
+          "description": "Either the string object, to declare the event's fields inline with the other properties in this table, or a reference to a custom type that adheres to the pattern ^(?!slack)(\\w*#)\\/(\\w+)\\/(\\w+)$, such as #/types/incident."
+        },
+        "title": {
+          "type": "string",
+          "description": "The string title of the event."
+        },
+        "description": {
+          "type": "string",
+          "description": "The string description of the event."
+        },
+        "default": {
+          "description": "A default value. If type is object, an object of up to 50 properties. If type is a reference, one of the following: string, number, integer, boolean, object, array."
+        },
+        "examples": {
+          "type": "array",
+          "maxItems": 10,
+          "description": "An array of examples; max 10. If type is object, each item is an object of up to 50 properties. If type is a reference, each item can be one of the following: string, number, integer, boolean, object, array."
+        },
+        "nullable": {
+          "type": "boolean",
+          "description": "A boolean indicating if the event is nullable."
+        },
+        "is_required": {
+          "type": "boolean",
+          "description": "A boolean indicating if the event is required."
+        },
+        "is_hidden": {
+          "type": "boolean",
+          "description": "A boolean indicating if the event is hidden."
+        },
+        "hint": {
+          "type": "string",
+          "description": "A string hint for the event."
+        },
+        "required": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "An array of the names of required properties. Only if type is object."
+        },
+        "additionalProperties": {
+          "type": "boolean",
+          "description": "A boolean that indicates if there are additional properties. Only if type is object."
+        },
+        "properties": {
+          "type": "object",
+          "maxProperties": 50,
+          "patternProperties": {
+            ".*": {
+              "type": "object"
+            }
+          },
+          "description": "An object of properties, max 50, of the following: reference, channel_id, user_id, user_email, user_permission, usergroup_id, timestamp, string, integer, number, user_context, interactivity, boolean, array, oauth2, rich_text, expanded_rich_text, blocks, date, form_input_object, form_input, message_context, message_ts, list_id, canvas_id, canvas_template_id, channel_canvas_id, currency, team_id. Only if type is object."
+        },
+        "choices": {
+          "type": "array",
+          "description": "An array of enum choices. Only if type is object.",
+          "items": {
+            "type": "object",
+            "required": ["value", "title"],
+            "properties": {
+              "value": {
+                "type": ["string", "number", "object"],
+                "description": "One of the following: string, number, object."
+              },
+              "title": {
+                "type": "string",
+                "description": "String title."
+              },
+              "description": {
+                "type": "string",
+                "description": "String description."
+              },
+              "is_hidden": {
+                "type": "boolean",
+                "description": "Boolean flag indicating if the choice is hidden."
+              },
+              "hint": {
+                "type": "string",
+                "description": "A string hint."
+              }
+            }
+          }
+        },
+        "render_condition": {
+          "type": "object",
+          "description": "A render condition object. Only if type is object.",
+          "required": ["operator", "conditions"],
+          "properties": {
+            "operator": {
+              "type": "string",
+              "description": "A string logical operator which acts on the conditions."
+            },
+            "is_required": {
+              "type": "boolean",
+              "description": "Specifies whether the parameter is required, if render conditions evaluate to true."
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              },
+              "description": "An array of conditions which specify if the field should be rendered or not."
+            }
+          }
+        }
+      }
+    },
+    "app-manifests.v1.hermes.metadata_events": {
+      "description": "Declare the message metadata events the app can send, keyed by event_type (max 50 events, and each event_type has a maximum length of 100 characters). Each value is either an object or a reference to a custom type, set by its type property. When the app sends message metadata with a declared event_type, Slack validates the event_payload against it. Requires settings.org_deploy_enabled to be true.",
+      "type": "object",
+      "maxProperties": 50,
+      "patternProperties": {
+        ".*": {
+          "$ref": "#/definitions/app-manifests.v1.hermes.metadata_events.event"
         }
       }
     },

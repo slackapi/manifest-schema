@@ -107,6 +107,24 @@
       }
     }
   },
+  "events": {
+    "ticket_created": {
+      "title": "Ticket created",
+      "type": "object",
+      "properties": {
+        "ticket_id": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "string"
+        },
+        "assignee": {
+          "type": "slack#/types/user_id"
+        }
+      },
+      "required": ["ticket_id"]
+    }
+  },
   "external_auth_providers": {
     "oauth2": {
       "github": {
