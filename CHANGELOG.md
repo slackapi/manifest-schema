@@ -5,14 +5,14 @@
 ### Minor Changes
 
 - 3743c8e: Add agent_tasks_enabled, assistant_view actions and code_channels suppress_mention_ephemeral to the manifest schema, with the assistant_view limits from the app manifest reference
-- 8d4e5eb: Add compliance to the manifest schema, with the values the app manifest reference lists
+- 8d4e5eb, 7fec90d: Add compliance to the manifest schema, with the values the app manifest reference lists
 - 5c254cd: Add datastores time_to_live_attribute to the manifest schema
 - a5bafee: Add events, the message metadata events an app declares, to the manifest schema, with the fields and limits from the app manifest reference
 - 4f0fd18: Add scope_groups and use_app_aware_redirect_callback to external auth providers in the manifest schema, and accept a null identity_config, as the app manifest reference describes
 - bb917cd: Add external_auth_providers identity_config body and http_method_type to the manifest schema
 - 35b776a: Add description and icon_emoji to mcp_servers, allow 30 servers keyed by 1 to 25 characters, and accept any MCP server URL up to 500 characters as the app manifest reference documents
 - 95a05a1: Add oauth_config.is_enterprise_managed_auth_supported to the manifest schema, and use the app manifest reference wording for the oauth_config and token rotation descriptions
-- 5cae92c: Add the rich_previews and search features to the manifest schema, with entity_types required whenever rich_previews is set
+- 5cae92c, 936372f: Add the rich_previews and search features to the manifest schema, with entity_types required whenever rich_previews is set
 - 976b4b4: Accept case as a v2 workflow step type and drop conditional, as the app manifest reference lists. Slack already rejects conditional, so a manifest that sets it should use case instead
 
 ### Patch Changes
