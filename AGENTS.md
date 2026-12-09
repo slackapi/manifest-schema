@@ -39,7 +39,7 @@ Tests validate manifests against the schema using `jsonschema.validate()` with t
 
 - Python: ruff (lint + format), line length 100, config in `pyproject.toml`
 - JSON: Prettier, 2-space indent, LF line endings (see `.editorconfig`)
-- Tests use pytest with `GIVEN/WHEN/THEN` comment structure
+- Tests use pytest, with a blank line between the setup, the call under test, and the assertions
 
 ## Release Process
 
