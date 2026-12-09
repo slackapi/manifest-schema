@@ -291,6 +291,30 @@ class TestManifestV2Schema:
         except ValidationError as e:
             assert False, f"validation failed: {e}"
 
+    @pytest.mark.parametrize("type_name", ["#/types/time_off", "slack#/types/canvas_id"])
+    def test_types_and_parameter_types(self, type_name):
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["types"] = {"time_off": {"type": type_name}}
+        parameters = manifest["functions"]["review_approval"]["input_parameters"]["properties"]
+        parameters["employee"]["type"] = type_name
+
+        try:
+            validate(manifest, schema)
+        except ValidationError as e:
+            assert False, f"validation failed: {e}"
+
+    def test_invalid_types_type(self):
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["types"] = {"time_off": {"type": "strng"}}
+
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+
+        assert "type" in e.value.absolute_path
+        assert e.value.validator == "pattern"
+
     def test_invalid_datastores_time_to_live_attribute(self):
         schema = get_json("schemas/manifest.schema.2.0.0.json")
         manifest = get_json("tests/manifests/v2/manifest.valid.json")
