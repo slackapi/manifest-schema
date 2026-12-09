@@ -315,6 +315,36 @@ class TestManifestV2Schema:
         assert "type" in e.value.absolute_path
         assert e.value.validator == "pattern"
 
+    def test_events_custom_type(self):
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["events"]["incident_opened"] = {"type": "#/types/incident"}
+
+        try:
+            validate(manifest, schema)
+        except ValidationError as e:
+            assert False, f"validation failed: {e}"
+
+    @pytest.mark.parametrize(
+        "events,validator",
+        [
+            ({"incident_opened": {"type": "slack#/types/user_id"}}, "pattern"),
+            ({"incident_opened": {"type": "object", "examples": [{}] * 11}}, "maxItems"),
+            ({"incident_opened": {"type": "object", "choices": [{"value": "high"}]}}, "required"),
+            ({f"event_{i}": {"type": "object"} for i in range(51)}, "maxProperties"),
+        ],
+    )
+    def test_invalid_events(self, events, validator):
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["events"] = events
+
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+
+        assert "events" in e.value.absolute_path
+        assert e.value.validator == validator
+
     def test_invalid_datastores_time_to_live_attribute(self):
         schema = get_json("schemas/manifest.schema.2.0.0.json")
         manifest = get_json("tests/manifests/v2/manifest.valid.json")
