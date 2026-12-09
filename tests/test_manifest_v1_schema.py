@@ -320,6 +320,24 @@ class TestManifestV1Schema:
         except ValidationError as e:
             assert False, f"validation failed: {e}"
 
+    def test_events_choice_value_blocks(self):
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["events"]["incident_opened"] = {
+            "type": "object",
+            "choices": [
+                {
+                    "title": "High",
+                    "value": [{"type": "section", "text": {"type": "mrkdwn", "text": "High"}}],
+                }
+            ],
+        }
+
+        try:
+            validate(manifest, schema)
+        except ValidationError as e:
+            assert False, f"validation failed: {e}"
+
     @pytest.mark.parametrize(
         "events,validator",
         [

@@ -1072,8 +1072,8 @@
             "required": ["value", "title"],
             "properties": {
               "value": {
-                "type": ["string", "number", "object"],
-                "description": "One of the following: string, number, object."
+                "type": ["string", "number", "object", "array"],
+                "description": "One of the following: string, number, object, array of blocks."
               },
               "title": {
                 "type": "string",
