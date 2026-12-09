@@ -332,6 +332,8 @@ class TestManifestV2Schema:
             ({"incident_opened": {"type": "object", "examples": [{}] * 11}}, "maxItems"),
             ({"incident_opened": {"type": "object", "choices": [{"value": "high"}]}}, "required"),
             ({f"event_{i}": {"type": "object"} for i in range(51)}, "maxProperties"),
+            ({"incident_opened": {"title": "Incident opened"}}, "required"),
+            ({"incident_opened": {"type": "object", "render_condition": {}}}, "required"),
         ],
     )
     def test_invalid_events(self, events, validator):
