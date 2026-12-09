@@ -6,47 +6,39 @@ from .utils import get_json, get_registry, get_schema
 
 class TestManifestV1Schema:
     def test_success(self):
-        # GIVEN
         schema = get_schema()
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
-        # WHEN
+
         try:
             validate(manifest, schema, registry=get_registry())
         except ValidationError as e:
-            # THEN
             assert False, f"validation failed: {e}"
 
     def test_no_metadata(self):
-        # GIVEN
         schema = get_schema()
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         del manifest["_metadata"]
-        # WHEN
+
         try:
             validate(manifest, schema, registry=get_registry())
         except ValidationError as e:
-            # THEN
             assert False, f"validation failed: {e}"
 
     def test_invalid(self):
-        # GIVEN
         schema = get_schema()
         manifest = get_json("tests/manifests/v1/manifest.invalid.json")
-        # WHEN
+
         with pytest.raises(ValidationError):
             validate(manifest, schema, registry=get_registry())
-        # THEN validation exception is raised
 
     def test_disabled_user_connections(self):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         manifest["features"]["user_connections"]["is_enabled"] = False
-        # WHEN
+
         try:
             validate(manifest, schema)
         except ValidationError as e:
-            # THEN
             assert False, f"validation failed: {e}"
 
     @pytest.mark.parametrize(
@@ -62,14 +54,13 @@ class TestManifestV1Schema:
         ],
     )
     def test_invalid_user_connections(self, user_connections):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         manifest["features"]["user_connections"] = user_connections
-        # WHEN
+
         with pytest.raises(ValidationError) as e:
             validate(manifest, schema)
-        # THEN
+
         assert "user_connections" in e.value.absolute_path
 
     @pytest.mark.parametrize(
@@ -83,14 +74,13 @@ class TestManifestV1Schema:
         ],
     )
     def test_invalid_code_channels(self, code_channels):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         manifest["features"]["code_channels"] = code_channels
-        # WHEN
+
         with pytest.raises(ValidationError) as e:
             validate(manifest, schema)
-        # THEN
+
         assert "code_channels" in e.value.absolute_path
 
     @pytest.mark.parametrize(
@@ -108,41 +98,37 @@ class TestManifestV1Schema:
         ],
     )
     def test_invalid_assistant_view(self, assistant_view, validator):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         manifest["features"]["assistant_view"] = assistant_view
-        # WHEN
+
         with pytest.raises(ValidationError) as e:
             validate(manifest, schema)
-        # THEN
+
         assert "assistant_view" in e.value.absolute_path
         assert e.value.validator == validator
 
     def test_assistant_view_limits(self):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         manifest["features"]["assistant_view"] = {
             "assistant_description": "a" * 300,
             "suggested_prompts": [{"title": "Summarize", "message": "Summarize"}] * 4,
         }
-        # WHEN
+
         try:
             validate(manifest, schema)
         except ValidationError as e:
-            # THEN
             assert False, f"validation failed: {e}"
 
     def test_invalid_app_home_agent_tasks_enabled(self):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         manifest["features"]["app_home"]["agent_tasks_enabled"] = "false"
-        # WHEN
+
         with pytest.raises(ValidationError) as e:
             validate(manifest, schema)
-        # THEN
+
         assert "agent_tasks_enabled" in e.value.absolute_path
 
     @pytest.mark.parametrize(
@@ -197,30 +183,27 @@ class TestManifestV1Schema:
         ],
     )
     def test_invalid_mcp_servers(self, mcp_servers, validator):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         manifest["mcp_servers"] = mcp_servers
-        # WHEN
+
         with pytest.raises(ValidationError) as e:
             validate(manifest, schema)
-        # THEN
+
         assert "mcp_servers" in e.value.absolute_path
         assert e.value.validator == validator
 
     def test_mcp_servers_limits(self):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         manifest["mcp_servers"] = {
             f"{i:02d}" + "a" * 23: {"url": "https://example.com/mcp", "auth_type": "no_auth"}
             for i in range(30)
         }
-        # WHEN
+
         try:
             validate(manifest, schema)
         except ValidationError as e:
-            # THEN
             assert False, f"validation failed: {e}"
 
     @pytest.mark.parametrize(
@@ -264,31 +247,28 @@ class TestManifestV1Schema:
         ],
     )
     def test_invalid_rich_previews_and_search(self, feature, value, validator):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         manifest["features"][feature] = value
-        # WHEN
+
         with pytest.raises(ValidationError) as e:
             validate(manifest, schema)
-        # THEN
+
         assert feature in e.value.absolute_path
         assert e.value.validator == validator
 
     def test_invalid_oauth_config_enterprise_managed_auth(self):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         manifest["oauth_config"]["is_enterprise_managed_auth_supported"] = "false"
-        # WHEN
+
         with pytest.raises(ValidationError) as e:
             validate(manifest, schema)
-        # THEN
+
         assert "is_enterprise_managed_auth_supported" in e.value.absolute_path
 
     @pytest.mark.parametrize("key,count", [("functions", 251), ("workflows", 101)])
     def test_invalid_function_and_workflow_limits(self, key, count):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         definitions = {
@@ -301,15 +281,14 @@ class TestManifestV1Schema:
             "workflows": {"title": "Approval", "description": "Request approval", "steps": []},
         }
         manifest[key] = {f"{key}_{i}": definitions[key] for i in range(count)}
-        # WHEN
+
         with pytest.raises(ValidationError) as e:
             validate(manifest, schema)
-        # THEN
+
         assert key in e.value.absolute_path
         assert e.value.validator == "maxProperties"
 
     def test_function_and_workflow_limits(self):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         manifest["functions"] = {
@@ -325,22 +304,20 @@ class TestManifestV1Schema:
             f"workflow_{i}": {"title": "Approval", "description": "Request approval", "steps": []}
             for i in range(100)
         }
-        # WHEN
+
         try:
             validate(manifest, schema)
         except ValidationError as e:
-            # THEN
             assert False, f"validation failed: {e}"
 
     def test_invalid_datastores_time_to_live_attribute(self):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         manifest["datastores"]["drafts"]["time_to_live_attribute"] = ""
-        # WHEN
+
         with pytest.raises(ValidationError) as e:
             validate(manifest, schema)
-        # THEN
+
         assert "time_to_live_attribute" in e.value.absolute_path
         assert e.value.validator == "minLength"
 
@@ -354,80 +331,71 @@ class TestManifestV1Schema:
         ],
     )
     def test_invalid_outgoing_domains(self, outgoing_domains, validator):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         manifest["outgoing_domains"] = outgoing_domains
-        # WHEN
+
         with pytest.raises(ValidationError) as e:
             validate(manifest, schema)
-        # THEN
+
         assert "outgoing_domains" in e.value.absolute_path
         assert e.value.validator == validator
 
     def test_outgoing_domains_limits(self):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         manifest["outgoing_domains"] = [f"{i:03d}" + "A" * 85 + ".example.com" for i in range(100)]
-        # WHEN
+
         try:
             validate(manifest, schema)
         except ValidationError as e:
-            # THEN
             assert False, f"validation failed: {e}"
 
     def test_invalid_external_auth_providers_http_method_type(self):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         identity_config = manifest["external_auth_providers"]["oauth2"]["github"]["options"][
             "identity_config"
         ]
         identity_config["http_method_type"] = "PUT"
-        # WHEN
+
         with pytest.raises(ValidationError) as e:
             validate(manifest, schema)
-        # THEN
+
         assert "http_method_type" in e.value.absolute_path
         assert e.value.validator == "enum"
 
     def test_external_auth_providers_identity_config_null(self):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         manifest["external_auth_providers"]["oauth2"]["github"]["options"]["identity_config"] = None
         try:
-            # WHEN
             validate(manifest, schema)
         except ValidationError as e:
-            # THEN
             assert False, f"validation failed: {e}"
 
     def test_invalid_external_auth_providers_scope_groups_scope(self):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         scope_groups = manifest["external_auth_providers"]["oauth2"]["github"]["options"][
             "scope_groups"
         ]
         scope_groups["repositories"] = {}
-        # WHEN
+
         with pytest.raises(ValidationError) as e:
             validate(manifest, schema)
-        # THEN
+
         assert "scope_groups" in e.value.absolute_path
         assert e.value.validator == "required"
 
     def test_invalid_compliance(self):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         manifest["compliance"]["hipaa"] = "yes"
-        # WHEN
+
         with pytest.raises(ValidationError) as e:
             validate(manifest, schema)
-        # THEN
+
         assert "compliance" in e.value.absolute_path
         assert e.value.validator == "additionalProperties"
 
@@ -446,15 +414,12 @@ class TestManifestV1Schema:
         ],
     )
     def test_compliance_values(self, field, value):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         manifest["compliance"][field] = value
         try:
-            # WHEN
             validate(manifest, schema)
         except ValidationError as e:
-            # THEN
             assert False, f"validation failed: {e}"
 
     @pytest.mark.parametrize(
@@ -466,13 +431,12 @@ class TestManifestV1Schema:
         ],
     )
     def test_invalid_compliance_values(self, field, value):
-        # GIVEN
         schema = get_json("schemas/manifest.schema.1.0.0.json")
         manifest = get_json("tests/manifests/v1/manifest.valid.json")
         manifest["compliance"][field] = value
-        # WHEN
+
         with pytest.raises(ValidationError) as e:
             validate(manifest, schema)
-        # THEN
+
         assert field in e.value.absolute_path
         assert e.value.validator == "enum"
