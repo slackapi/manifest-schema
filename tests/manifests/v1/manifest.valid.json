@@ -9,13 +9,34 @@
   },
   "features": {
     "app_home": {
+      "agent_tasks_enabled": false,
       "home_tab_enabled": true,
       "messages_tab_enabled": false,
       "messages_tab_read_only_enabled": true
     },
+    "assistant_view": {
+      "assistant_description": "Answers questions about the workspace.",
+      "suggested_prompts": [
+        {
+          "title": "Summarize",
+          "message": "Summarize this channel."
+        }
+      ],
+      "actions": [
+        {
+          "name": "Summarize",
+          "description": "Summarize the current channel."
+        }
+      ]
+    },
     "bot_user": {
       "display_name": "Bolt Template App",
       "always_online": false
+    },
+    "code_channels": {
+      "enabled": true,
+      "slash_command_url": "https://example.com/slack/code-channel-commands",
+      "suppress_mention_ephemeral": false
     },
     "shortcuts": [
       {
@@ -31,12 +52,35 @@
         "description": "Runs a sample command",
         "should_escape": false
       }
-    ]
+    ],
+    "user_connections": {
+      "is_enabled": true,
+      "auth_hosts": ["example.com", "auth.example.com"]
+    },
+    "rich_previews": {
+      "is_active": true,
+      "entity_types": ["slack#/entities/task"],
+      "domain_allowlist": ["example.com"],
+      "allow_same_origin": false,
+      "slug": {
+        "hide_display_id": true
+      }
+    },
+    "search": {
+      "search_function_callback_id": "search",
+      "search_filters_function_callback_id": "search_filters",
+      "slackbot_metadata": {
+        "description": "Searches the example knowledge base",
+        "examples": ["Find the onboarding guide"],
+        "example_query": "onboarding guide"
+      }
+    }
   },
   "oauth_config": {
     "scopes": {
       "bot": ["channels:history", "chat:write", "commands"]
-    }
+    },
+    "is_enterprise_managed_auth_supported": false
   },
   "settings": {
     "event_subscriptions": {
@@ -48,5 +92,88 @@
     "org_deploy_enabled": false,
     "socket_mode_enabled": true,
     "token_rotation_enabled": false
+  },
+  "datastores": {
+    "drafts": {
+      "primary_key": "id",
+      "time_to_live_attribute": "expire_ts",
+      "attributes": {
+        "id": {
+          "type": "string"
+        },
+        "expire_ts": {
+          "type": "slack#/types/timestamp"
+        }
+      }
+    }
+  },
+  "events": {
+    "ticket_created": {
+      "title": "Ticket created",
+      "type": "object",
+      "properties": {
+        "ticket_id": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "string"
+        },
+        "assignee": {
+          "type": "slack#/types/user_id"
+        }
+      },
+      "required": ["ticket_id"]
+    }
+  },
+  "external_auth_providers": {
+    "oauth2": {
+      "github": {
+        "provider_type": "CUSTOM",
+        "options": {
+          "client_id": "Your Client ID",
+          "provider_name": "GitHub",
+          "authorization_url": "https://github.com/login/oauth/authorize",
+          "token_url": "https://github.com/login/oauth/access_token",
+          "scope": ["read:user"],
+          "scope_groups": {
+            "repositories": {
+              "scope": ["repo"]
+            }
+          },
+          "identity_config": {
+            "url": "https://api.github.com/user",
+            "account_identifier": "$.login",
+            "headers": {
+              "Accept": "application/vnd.github+json"
+            },
+            "body": {
+              "fields": "login"
+            },
+            "http_method_type": "GET"
+          },
+          "use_app_aware_redirect_callback": true
+        }
+      }
+    }
+  },
+  "compliance": {
+    "fedramp_authorization": "Moderate",
+    "dod_srg_ilx": "IL4",
+    "itar_compliant": "Yes"
+  },
+  "mcp_servers": {
+    "dashboards": {
+      "url": "https://example.com/mcp",
+      "auth_type": "dynamic_client_registration",
+      "description": "Query dashboards and metrics",
+      "icon_emoji": ":bar_chart:",
+      "headers": {
+        "X-Team": "example"
+      }
+    },
+    "local_tools": {
+      "url": "http://mcp.example.com/mcp",
+      "auth_type": "no_auth"
+    }
   }
 }

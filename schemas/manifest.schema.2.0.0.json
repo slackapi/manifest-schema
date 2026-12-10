@@ -40,8 +40,14 @@
     "types": {
       "$ref": "#/definitions/app-manifests.v1.hermes.types"
     },
+    "events": {
+      "$ref": "#/definitions/app-manifests.v1.hermes.metadata_events"
+    },
     "external_auth_providers": {
       "$ref": "#/definitions/app-manifests.v2.hermes.third_party_auth.providers"
+    },
+    "compliance": {
+      "$ref": "#/definitions/app-manifests.v2.compliance.certifications"
     },
     "mcp_servers": {
       "$ref": "#/definitions/app-manifests.v1.mcp_servers"
@@ -134,7 +140,7 @@
           "maxLength": 30
         }
       },
-      "description": "Information displayed in the App Directory.",
+      "description": "An object containing information to be listed in the Slack Marketplace.",
       "additionalProperties": false
     },
     "app-manifests.v1.display_information.schema": {
@@ -173,6 +179,10 @@
     "app-manifests.v1.features.app_home": {
       "type": "object",
       "properties": {
+        "agent_tasks_enabled": {
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not the Tasks tab is enabled for all installs of your agent. The Tasks tab requires the Agent messaging experience. The Tasks tab is on by default, and is only turned off if explicitly set to false."
+        },
         "home_tab_enabled": {
           "type": "boolean",
           "description": "A boolean that specifies whether or not the Home tab is enabled."
@@ -186,7 +196,7 @@
           "description": "A boolean that specifies whether or not the users can send messages to your app in the Messages tab of your App Home."
         }
       },
-      "description": "A group of settings corresponding to the Features section of the app config pages.",
+      "description": "A subgroup of settings that describe App Home configuration.",
       "additionalProperties": false
     },
     "app-manifests.v1.features.bot_user": {
@@ -421,43 +431,13 @@
       "properties": {
         "assistant_description": {
           "type": "string",
-          "description": "A string that describes the app assistant."
-        },
-        "suggested_prompts": {
-          "type": "array",
-          "description": "An array of pre-written prompts designed to guide users when interacting with the app assistant.",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["title", "message"],
-            "properties": {
-              "title": {
-                "type": "string",
-                "description": "The prompt title."
-              },
-              "message": {
-                "type": "string",
-                "description": "The prompt content."
-              }
-            }
-          }
-        }
-      }
-    },
-    "app-manifests.v1.features.agent_view": {
-      "type": "object",
-      "description": "Settings related to agent view for apps using agent features.",
-      "additionalProperties": false,
-      "properties": {
-        "agent_description": {
-          "type": "string",
           "maxLength": 300,
-          "description": "A description specific to the agent, used to communicate to end users what agent functionality the app provides."
+          "description": "A string description of the app assistant. Maximum length is 300 characters."
         },
         "suggested_prompts": {
           "type": "array",
           "maxItems": 4,
-          "description": "An array of pre-written prompts designed to guide users when interacting with the agent.",
+          "description": "An array of hard-coded prompts for the app assistant container to prompt a user. Each object in the array contains a string title and string message property. A maximum of 4 prompts can be included in this array.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -476,7 +456,7 @@
         },
         "actions": {
           "type": "array",
-          "description": "Quick actions surfaced in the agent UI.",
+          "description": "An array of action objects available in the assistant container. Each object contains a string name and string description property.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -490,6 +470,192 @@
                 "type": "string",
                 "description": "A short description of what the action does."
               }
+            }
+          }
+        }
+      }
+    },
+    "app-manifests.v1.features.agent_view": {
+      "type": "object",
+      "description": "Settings related to the agent view for apps using AI features.",
+      "additionalProperties": false,
+      "properties": {
+        "agent_description": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "A string description of the agent. Maximum length is 300 characters."
+        },
+        "suggested_prompts": {
+          "type": "array",
+          "maxItems": 4,
+          "description": "An array of hard-coded prompts for the agent container to prompt a user. Each object in the array contains a string title and string message property. A maximum of 4 prompts can be included in this array.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "message"],
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "The prompt title."
+              },
+              "message": {
+                "type": "string",
+                "description": "The prompt content."
+              }
+            }
+          }
+        },
+        "actions": {
+          "type": "array",
+          "description": "An array of action objects available in the agent container. Each object contains a string name and string description property.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "description"],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "The action name."
+              },
+              "description": {
+                "type": "string",
+                "description": "A short description of what the action does."
+              }
+            }
+          }
+        }
+      }
+    },
+    "app-manifests.v1.features.code_channels": {
+      "type": "object",
+      "description": "A subgroup of settings that describe code channels configuration.",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not code channels are enabled for the app. When true, your app receives app_mention events and can call the agents.conversations.* API methods."
+        },
+        "slash_command_url": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 3000,
+          "pattern": "^https?://",
+          "description": "A string containing the https URL where Slack delivers invocations of your agent's runtime-registered slash commands. Not needed for Socket Mode or hosted apps. Maximum length is 3000 characters."
+        },
+        "suppress_mention_ephemeral": {
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not Slack skips showing the user an ephemeral prompt when they mention your app. When true, your app receives app_mention events directly and decides whether to reply in place or create a code channel. Defaults to true."
+        }
+      }
+    },
+    "app-manifests.v1.features.user_connections": {
+      "type": "object",
+      "description": "Settings for apps that use standardized app authentication, where Slack renders a Connect button that sends users to the app's provider to connect their account. When enabled, the app must also subscribe to the user_connection and user_connection_status_requested bot events, and receive interactivity at a Request URL or over Socket Mode.",
+      "required": ["is_enabled", "auth_hosts"],
+      "additionalProperties": false,
+      "properties": {
+        "is_enabled": {
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not standardized app authentication is enabled for the app."
+        },
+        "auth_hosts": {
+          "type": "array",
+          "description": "The hosts, without a scheme, that a provider's auth_url and disconnect_url may use. Subdomains of a listed host are also allowed. Registrable domains only: Slack rejects bare top-level domains and public suffixes such as co.uk, which this schema doesn't check.",
+          "minItems": 1,
+          "maxItems": 25,
+          "items": {
+            "type": "string",
+            "pattern": "^(?![\\.\\-])([-A-Za-z0-9\\.])+([A-Za-z0-9])$",
+            "maxLength": 255
+          }
+        }
+      }
+    },
+    "app-manifests.v1.features.rich_previews": {
+      "type": "object",
+      "required": ["entity_types"],
+      "description": "A subgroup of settings that describe rich previews configuration.",
+      "additionalProperties": false,
+      "properties": {
+        "allow_same_origin": {
+          "type": "boolean",
+          "description": "Whether or not Work Object embeds render with the allow-same-origin sandbox token."
+        },
+        "domain_allowlist": {
+          "type": "array",
+          "description": "Domains allowed for Work Object embeds. A maximum of 20 domains can be included in this array, and each domain has a maximum length of 255 characters.",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 255
+          }
+        },
+        "entity_types": {
+          "type": "array",
+          "description": "An array of strings containing entity types for rich previews.",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^slack#/entities/[a-z_]+$",
+            "examples": [
+              "slack#/entities/calendar_event",
+              "slack#/entities/content_item",
+              "slack#/entities/file",
+              "slack#/entities/incident",
+              "slack#/entities/item",
+              "slack#/entities/task"
+            ]
+          }
+        },
+        "is_active": {
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not rich previews are enabled."
+        },
+        "slug": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "hide_display_id": {
+              "type": "boolean",
+              "description": "Whether or not a task’s slug leaves out its display ID."
+            }
+          }
+        }
+      }
+    },
+    "app-manifests.v1.features.search": {
+      "type": "object",
+      "description": "A subgroup of settings that describe enterprise search configuration.",
+      "required": ["search_function_callback_id"],
+      "additionalProperties": false,
+      "properties": {
+        "search_filters_function_callback_id": {
+          "type": "string",
+          "description": "A string containing the callback_id of the function used to provide filters for search."
+        },
+        "search_function_callback_id": {
+          "type": "string",
+          "description": "A string containing the callback_id of the function used to search for items."
+        },
+        "slackbot_metadata": {
+          "type": "object",
+          "description": "A subgroup of settings that describe how AI interacts with your search connector. Contains a string description, an array of examples (max 5), and a string example_query.",
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "type": "string"
+            },
+            "examples": {
+              "type": "array",
+              "maxItems": 5,
+              "items": {
+                "type": "string"
+              }
+            },
+            "example_query": {
+              "type": "string"
             }
           }
         }
@@ -524,6 +690,18 @@
         },
         "agent_view": {
           "$ref": "#/definitions/app-manifests.v1.features.agent_view"
+        },
+        "code_channels": {
+          "$ref": "#/definitions/app-manifests.v1.features.code_channels"
+        },
+        "user_connections": {
+          "$ref": "#/definitions/app-manifests.v1.features.user_connections"
+        },
+        "rich_previews": {
+          "$ref": "#/definitions/app-manifests.v1.features.rich_previews"
+        },
+        "search": {
+          "$ref": "#/definitions/app-manifests.v1.features.search"
         }
       },
       "description": "A group of settings corresponding to the Features section of the app config pages.",
@@ -538,7 +716,7 @@
         "maxLength": 2500,
         "_note": "Not including a regex bc currently we accept anything like '://asdf'"
       },
-      "description": "An array of strings containing OAuth redirect URLs. A maximum of 1000 redirect URLs can be included in this array."
+      "description": "An array of strings containing OAuth redirect URLs. A maximum of 1000 redirect URLs can be included in this array, and each URL has a maximum length of 2500 characters."
     },
     "app-manifests.v1.oauth_config.scopes": {
       "type": "object",
@@ -550,7 +728,7 @@
             "type": "string",
             "maxLength": 50
           },
-          "description": "An array of strings containing user scopes to request upon app installation. A maximum of 255 scopes can included in this array."
+          "description": "An array of strings containing user scopes to request upon app installation. A maximum of 255 scopes can be included in this array."
         },
         "bot": {
           "type": "array",
@@ -559,7 +737,7 @@
             "type": "string",
             "maxLength": 50
           },
-          "description": "An array of strings containing bot scopes to request upon app installation. A maximum of 255 scopes can included in this array."
+          "description": "An array of strings containing bot scopes to request upon app installation. A maximum of 255 scopes can be included in this array."
         },
         "user_optional": {
           "type": "array",
@@ -568,7 +746,7 @@
             "type": "string",
             "maxLength": 50
           },
-          "description": "An array of strings containing optional user scopes to request upon app installation. A maximum of 255 scopes can included in this array."
+          "description": "An array of strings containing optional user scopes. Optional scopes must also be listed in the corresponding user fields. A maximum of 255 scopes can be included in this array."
         },
         "bot_optional": {
           "type": "array",
@@ -577,7 +755,7 @@
             "type": "string",
             "maxLength": 50
           },
-          "description": "An array of strings containing optional bot scopes to request upon app installation. A maximum of 255 scopes can included in this array."
+          "description": "An array of strings containing optional bot scopes. Optional scopes must also be listed in the corresponding bot fields. A maximum of 255 scopes can be included in this array."
         }
       },
       "description": "A subgroup of settings that describe permission scopes configuration.",
@@ -593,10 +771,16 @@
           "$ref": "#/definitions/app-manifests.v1.oauth_config.scopes"
         },
         "token_management_enabled": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "A boolean that indicates if token management should be enabled."
         },
         "pkce_enabled": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not PKCE is enabled for the OAuth flow."
+        },
+        "is_enterprise_managed_auth_supported": {
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not the app supports enterprise-managed authorization."
         }
       },
       "description": "A group of settings describing OAuth configuration for the app.",
@@ -611,7 +795,7 @@
         "type": "string",
         "pattern": "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])(\\/(3[0-2]|[1-2][0-9]|[0-9]))?$"
       },
-      "description": "An array of strings that contain IP addresses that conform to the Allowed IP Ranges feature"
+      "description": "An array of strings that contain IP addresses that conform to the Allowed IP Ranges feature. Maximum 50 items."
     },
     "app-manifests.v1.settings.event_subscriptions": {
       "type": "object",
@@ -620,7 +804,7 @@
           "type": "string",
           "pattern": "^https?:\\/\\/",
           "maxLength": 3500,
-          "description": "A string containing the full https URL that acts as the Events API request URL. If set, you'll need to manually verify the Request URL in the App Manifest section of App Management."
+          "description": "A string containing the full https URL that acts as the Events API request URL. If set, you'll need to manually verify the Request URL in the App Manifest section of your app's settings. Maximum length is 3500 characters."
         },
         "user_events": {
           "uniqueItems": true,
@@ -630,7 +814,7 @@
             "type": "string",
             "maxLength": 50
           },
-          "description": "An array of strings matching the event types you want to the app to subscribe to on behalf of authorized users. A maximum of 100 event types can be used."
+          "description": "An array of strings matching the event types you want the app to subscribe to on behalf of authorized users. A maximum of 100 event types can be used."
         },
         "bot_events": {
           "uniqueItems": true,
@@ -640,7 +824,7 @@
             "type": "string",
             "maxLength": 50
           },
-          "description": "An array of strings matching the event types you want to the app to subscribe to. A maximum of 100 event types can be used."
+          "description": "An array of strings matching the event types you want the app to subscribe to. A maximum of 100 event types can be used."
         },
         "metadata_subscriptions": {
           "uniqueItems": true,
@@ -660,7 +844,8 @@
               }
             },
             "additionalProperties": false
-          }
+          },
+          "description": "An array of objects that contain two required properties: a string app_id and a string event_type. A maximum of 20 subscriptions can be included in this array, and each event_type has a maximum length of 50 characters."
         }
       },
       "description": "A subgroup of settings that describe Events API configuration for the app.",
@@ -673,7 +858,7 @@
           "type": "boolean"
         }
       },
-      "description": "Incoming Webhooks settings",
+      "description": "An object with a single boolean property, incoming_webhooks_enabled. Manifest validation accepts this field, but it has no effect: it doesn't turn on incoming webhooks, and it isn't included when the manifest is exported. Turn on incoming webhooks in your app settings instead.",
       "additionalProperties": false
     },
     "app-manifests.v1.settings.interactivity": {
@@ -688,13 +873,13 @@
           "type": "string",
           "pattern": "^https?:\\/\\/",
           "maxLength": 3500,
-          "description": "A string containing the full https URL that acts as the interactive Request URL."
+          "description": "A string containing the full https URL that acts as the interactive Request URL. Maximum length is 3500 characters."
         },
         "message_menu_options_url": {
           "type": "string",
           "pattern": "^https?:\\/\\/",
           "maxLength": 3500,
-          "description": "A string containing the full https URL that acts as the interactive Options Load URL."
+          "description": "A string containing the full https URL that acts as the interactive Options Load URL. Maximum length is 3500 characters."
         }
       },
       "description": "A subgroup of settings that describe interactivity configuration for the app.",
@@ -706,16 +891,22 @@
         "initiate_uri": {
           "type": "string",
           "pattern": "^https:\\/\\/",
-          "maxLength": 3500
+          "maxLength": 3500,
+          "description": "A string that follows the pattern ^https:\\/\\/ and indicates the URI. Maximum length is 3500 characters."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "An object that indicates the use of SIWS Links."
     },
     "app-manifests.v1.settings.schema": {
       "type": "object",
       "properties": {
         "allowed_ip_address_ranges": {
           "$ref": "#/definitions/app-manifests.v1.settings.allowed_ip_address_ranges"
+        },
+        "app_level_token_rotation_enabled": {
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not app-level token rotation is enabled."
         },
         "event_subscriptions": {
           "$ref": "#/definitions/app-manifests.v1.settings.event_subscriptions"
@@ -728,17 +919,19 @@
         },
         "org_deploy_enabled": {
           "type": "boolean",
-          "description": "A boolean that specifies whether or not org-wide deploy is enabled."
+          "description": "A boolean that specifies whether or not organization-wide deployment is enabled. Must be true if the manifest includes functions, workflows, datastores, types, outgoing_domains, or events. It must also be true if settings.function_runtime is slack, settings.is_hosted is set, oauth_config.token_management_enabled is false, or oauth_config.is_enterprise_managed_auth_supported is true."
         },
         "socket_mode_enabled": {
           "type": "boolean",
           "description": "A boolean that specifies whether or not Socket Mode is enabled."
         },
         "is_hosted": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "A boolean that indicates if the app is hosted by Slack."
         },
         "token_rotation_enabled": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not token rotation is enabled."
         },
         "siws_links": {
           "$ref": "#/definitions/app-manifests.v1.settings.siws_links"
@@ -747,13 +940,15 @@
           "type": "string"
         },
         "function_runtime": {
-          "type": "string"
+          "type": "string",
+          "description": "A string that indicates the runtime of any functions declared in the manifest. Possible values are remote for a self-hosted app or slack for an app built with the Deno Slack SDK."
         },
         "is_mcp_enabled": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not MCP is enabled for the app."
         }
       },
-      "description": "A group of settings corresponding to the Settings section of the app config pages.",
+      "description": "A group of settings corresponding to the Settings section of an app's configuration pages.",
       "additionalProperties": false
     },
     "app-manifests.v1.hermes.types.type": {
@@ -763,44 +958,54 @@
         "type": {
           "type": "string",
           "title": "Slack  primitive type",
-          "enum": [
+          "description": "String type.",
+          "pattern": "^(array|boolean|integer|number|object|string|slack#/types/.+|#/types/.+)$",
+          "examples": [
+            "array",
+            "boolean",
             "integer",
             "number",
-            "boolean",
-            "string",
             "object",
-            "array",
-            "slack#/types/user_context",
-            "slack#/types/user_permission",
-            "slack#/types/user_id",
-            "slack#/types/channel_id",
-            "slack#/types/usergroup_id",
-            "slack#/types/timestamp",
             "slack#/types/blocks",
+            "slack#/types/canvas_id",
+            "slack#/types/canvas_template_id",
+            "slack#/types/channel_id",
             "slack#/types/credential/oauth2",
             "slack#/types/date",
+            "slack#/types/expanded_rich_text",
+            "slack#/types/file_id",
             "slack#/types/interactivity",
-            "slack#/types/rich_text",
-            "slack#/types/form_input",
-            "slack#/types/form_input_object",
+            "slack#/types/list_id",
+            "slack#/types/message_context",
             "slack#/types/message_ts",
-            "slack#/types/message_context"
+            "slack#/types/rich_text",
+            "slack#/types/team_id",
+            "slack#/types/timestamp",
+            "slack#/types/user_context",
+            "slack#/types/user_id",
+            "slack#/types/usergroup_id",
+            "string"
           ]
         },
         "title": {
-          "type": "string"
+          "type": "string",
+          "description": "String title of the type."
         },
         "description": {
-          "type": "string"
+          "type": "string",
+          "description": "String description of the type."
         },
         "is_required": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Boolean indicating if the type is required."
         },
         "is_hidden": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Boolean indicating if the type is hidden."
         },
         "hint": {
-          "type": "string"
+          "type": "string",
+          "description": "String hint for the type."
         }
       },
       "additionalProperties": true
@@ -814,10 +1019,137 @@
       },
       "minProperties": 0,
       "maxProperties": 50,
-      "description": "Declare the types the app provides",
+      "description": "Declare the types the app provides, keyed by type name. Max 50 types, and each type name has a maximum length of 100 characters.",
       "default": {
         "your_type_name": {
           "type": "string"
+        }
+      }
+    },
+    "app-manifests.v1.hermes.metadata_events.event": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": true,
+      "properties": {
+        "type": {
+          "type": "string",
+          "pattern": "^(object|(?!slack)(\\w*#)\\/(\\w+)\\/(\\w+))$",
+          "description": "Either the string object, to declare the event's fields inline with the other properties in this table, or a reference to a custom type that adheres to the pattern ^(?!slack)(\\w*#)\\/(\\w+)\\/(\\w+)$, such as #/types/incident."
+        },
+        "title": {
+          "type": "string",
+          "description": "The string title of the event."
+        },
+        "description": {
+          "type": "string",
+          "description": "The string description of the event."
+        },
+        "default": {
+          "description": "A default value. If type is object, an object of up to 50 properties. If type is a reference, one of the following: string, number, integer, boolean, object, array."
+        },
+        "examples": {
+          "type": "array",
+          "maxItems": 10,
+          "description": "An array of examples; max 10. If type is object, each item is an object of up to 50 properties. If type is a reference, each item can be one of the following: string, number, integer, boolean, object, array."
+        },
+        "nullable": {
+          "type": "boolean",
+          "description": "A boolean indicating if the event is nullable."
+        },
+        "is_required": {
+          "type": "boolean",
+          "description": "A boolean indicating if the event is required."
+        },
+        "is_hidden": {
+          "type": "boolean",
+          "description": "A boolean indicating if the event is hidden."
+        },
+        "hint": {
+          "type": "string",
+          "description": "A string hint for the event."
+        },
+        "required": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "An array of the names of required properties. Only if type is object."
+        },
+        "additionalProperties": {
+          "type": "boolean",
+          "description": "A boolean that indicates if there are additional properties. Only if type is object."
+        },
+        "properties": {
+          "type": "object",
+          "maxProperties": 50,
+          "patternProperties": {
+            ".*": {
+              "type": "object"
+            }
+          },
+          "description": "An object of properties, max 50, of the following: reference, channel_id, user_id, user_email, user_permission, usergroup_id, timestamp, string, integer, number, user_context, interactivity, boolean, array, oauth2, rich_text, expanded_rich_text, blocks, date, form_input_object, form_input, message_context, message_ts, list_id, canvas_id, canvas_template_id, channel_canvas_id, currency, team_id. Only if type is object."
+        },
+        "choices": {
+          "type": "array",
+          "description": "An array of enum choices. Only if type is object.",
+          "items": {
+            "type": "object",
+            "required": ["value", "title"],
+            "properties": {
+              "value": {
+                "type": ["string", "number", "object"],
+                "description": "One of the following: string, number, object."
+              },
+              "title": {
+                "type": "string",
+                "description": "String title."
+              },
+              "description": {
+                "type": "string",
+                "description": "String description."
+              },
+              "is_hidden": {
+                "type": "boolean",
+                "description": "Boolean flag indicating if the choice is hidden."
+              },
+              "hint": {
+                "type": "string",
+                "description": "A string hint."
+              }
+            }
+          }
+        },
+        "render_condition": {
+          "type": "object",
+          "description": "A render condition object. Only if type is object.",
+          "required": ["operator", "conditions"],
+          "properties": {
+            "operator": {
+              "type": "string",
+              "description": "A string logical operator which acts on the conditions."
+            },
+            "is_required": {
+              "type": "boolean",
+              "description": "Specifies whether the parameter is required, if render conditions evaluate to true."
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              },
+              "description": "An array of conditions which specify if the field should be rendered or not."
+            }
+          }
+        }
+      }
+    },
+    "app-manifests.v1.hermes.metadata_events": {
+      "description": "Declare the message metadata events the app can send, keyed by event_type (max 50 events, and each event_type has a maximum length of 100 characters). Each value is either an object or a reference to a custom type, set by its type property. When the app sends message metadata with a declared event_type, Slack validates the event_payload against it. Requires settings.org_deploy_enabled to be true.",
+      "type": "object",
+      "maxProperties": 50,
+      "patternProperties": {
+        ".*": {
+          "$ref": "#/definitions/app-manifests.v1.hermes.metadata_events.event"
         }
       }
     },
@@ -874,8 +1206,8 @@
         }
       },
       "minProperties": 0,
-      "maxProperties": 50,
-      "description": "Make functionality of your app reusable.",
+      "maxProperties": 250,
+      "description": "Make functionality of your app reusable. Max 250.",
       "default": {
         "your_callback_id": {
           "title": "Your Function Title",
@@ -909,7 +1241,7 @@
         },
         "type": {
           "type": "string",
-          "enum": ["function", "switch", "conditional"]
+          "enum": ["function", "switch", "case"]
         }
       },
       "description": "Declare a workflow step",
@@ -1059,8 +1391,8 @@
         }
       },
       "minProperties": 0,
-      "maxProperties": 50,
-      "description": "Declare the workflow functions the app provides.",
+      "maxProperties": 100,
+      "description": "Declare the workflow the app provides. Max 100.",
       "default": {
         "your_workflow_id": {
           "title": "Your Workflow Title",
@@ -1079,6 +1411,11 @@
             "primary_key": {
               "type": "string",
               "minLength": 1
+            },
+            "time_to_live_attribute": {
+              "type": "string",
+              "minLength": 1,
+              "description": "A string that represents the time to live attribute. See Delete items automatically in the datastore documentation for more information."
             },
             "attributes": {
               "type": "object",
@@ -1122,7 +1459,7 @@
       },
       "minProperties": 0,
       "maxProperties": 10,
-      "description": "Declares the datastores used by the app.",
+      "description": "Declares the datastores used by the app. Max 10.",
       "default": {
         "your_datastore_id": {
           "primary_key": "Your Primary Key",
@@ -1139,13 +1476,13 @@
       "uniqueItems": true,
       "type": "array",
       "minItems": 0,
-      "maxItems": 10,
+      "maxItems": 100,
       "items": {
         "type": "string",
-        "pattern": "^(?![\\.\\-])([-a-z0-9\\.])+([a-z0-9])$",
-        "maxLength": 50
+        "pattern": "^(?![\\.\\-])([-a-zA-Z0-9\\.])+([a-zA-Z0-9])$",
+        "maxLength": 100
       },
-      "description": "Allowed Egress Domains for the Hosted App"
+      "description": "An array of accepted egress domains for an app with function_runtime = slack. Each string item must follow the pattern ^(?![\\.\\-])([-a-zA-Z0-9\\.])+([a-zA-Z0-9])$ and has a maximum length of 100 characters. Max 100 items."
     },
     "app-manifests.v2.hermes.third_party_auth.providers.oauth2": {
       "type": "object",
@@ -1220,11 +1557,30 @@
                         "minItems": 0
                       }
                     },
+                    "scope_groups": {
+                      "type": "object",
+                      "description": "A map of named scope groups. Each group is an object with a required scope array of unique scope strings.",
+                      "patternProperties": {
+                        "^.+": {
+                          "type": "object",
+                          "required": ["scope"],
+                          "properties": {
+                            "scope": {
+                              "type": "array",
+                              "uniqueItems": true,
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
                     "authorization_url_extras": {
                       "type": "object"
                     },
                     "identity_config": {
-                      "type": "object",
+                      "type": ["object", "null"],
                       "required": ["url", "account_identifier"],
                       "properties": {
                         "url": {
@@ -1241,6 +1597,15 @@
                         },
                         "headers": {
                           "type": "object"
+                        },
+                        "body": {
+                          "type": "object",
+                          "description": "An object of the request body."
+                        },
+                        "http_method_type": {
+                          "type": "string",
+                          "enum": ["GET", "POST"],
+                          "description": "Can be either GET or POST."
                         }
                       },
                       "additionalProperties": false
@@ -1248,6 +1613,10 @@
                     "use_pkce": {
                       "type": "boolean",
                       "description": "Boolean flag indicating if this provider uses PKCE."
+                    },
+                    "use_app_aware_redirect_callback": {
+                      "type": "boolean",
+                      "description": "Boolean flag indicating if the redirect URI for this provider's OAuth 2.0 flow is built from the app ID and the provider."
                     },
                     "token_url_config": {
                       "type": "object",
@@ -1269,7 +1638,7 @@
           "additionalProperties": false
         }
       },
-      "description": "Declares the oauth configurations used by the app.",
+      "description": "A map of OAuth 2.0 providers, keyed by a provider key of your choosing. The provider key is how other parts of the manifest refer to the provider, such as mcp_servers.<server_key>.auth_provider_key.",
       "default": {
         "your_oauth2_id": {
           "provider_type": "CUSTOM",
@@ -1287,21 +1656,57 @@
           "$ref": "#/definitions/app-manifests.v2.hermes.third_party_auth.providers.oauth2"
         }
       },
-      "description": "Declares the oauth configurations used by the app.",
+      "description": "Declares the OAuth configuration used by the app. Contains a single oauth2 object.",
+      "additionalProperties": false
+    },
+    "app-manifests.v2.compliance.certifications": {
+      "type": "object",
+      "properties": {
+        "fedramp_authorization": {
+          "type": "string",
+          "enum": [
+            "None",
+            "Customer Responsibility",
+            "Low",
+            "Moderate",
+            "High"
+          ],
+          "description": "String; FedRAMP certification. One of None, Customer Responsibility, Low, Moderate, or High."
+        },
+        "dod_srg_ilx": {
+          "type": "string",
+          "enum": [
+            "None",
+            "Customer Responsibility",
+            "IL2",
+            "IL4",
+            "IL5",
+            "IL6"
+          ],
+          "description": "String; Department of Defense (DoD) Cloud Computing Security Requirements Guide (SRG) impact level. One of None, Customer Responsibility, IL2, IL4, IL5, or IL6."
+        },
+        "itar_compliant": {
+          "type": "string",
+          "enum": ["Yes", "No", "Customer Responsibility"],
+          "description": "String; ITAR compliance. One of Yes, No, or Customer Responsibility."
+        }
+      },
+      "description": "Compliance certifications for GovSlack.",
       "additionalProperties": false
     },
     "app-manifests.v1.mcp_servers": {
       "type": "object",
-      "description": "Declares the MCP servers used by the app. Maximum of 20 servers.",
-      "maxProperties": 20,
+      "description": "Declares the MCP servers used by the app, keyed by a server key of 1 to 25 characters. A server key can contain only letters, digits, spaces, underscores (_), and hyphens (-), so a key such as foo.bar is rejected. Maximum of 30 servers.",
+      "maxProperties": 30,
+      "additionalProperties": false,
       "patternProperties": {
-        ".*": {
+        "^[a-zA-Z0-9\\s_-]{1,25}$": {
           "type": "object",
           "required": ["url", "auth_type"],
           "properties": {
             "url": {
               "type": "string",
-              "pattern": "^https:\\/\\/",
+              "minLength": 1,
               "maxLength": 500,
               "description": "A string containing the URL of the MCP server. Maximum length is 500 characters."
             },
@@ -1317,6 +1722,7 @@
             },
             "auth_provider_key": {
               "type": "string",
+              "minLength": 1,
               "maxLength": 255,
               "description": "A string referencing the key of an external auth provider to use for authentication. Maximum length is 255 characters."
             },
@@ -1329,6 +1735,18 @@
                 "slack_identity_auth"
               ],
               "description": "A string specifying the authentication type. Possible values are dynamic_client_registration, no_auth, manual_auth, or slack_identity_auth."
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "description": "A string with a short description of what the MCP server lets Slackbot do. Maximum length is 80 characters."
+            },
+            "icon_emoji": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "description": "A string containing an emoji to display as the icon for the MCP server, such as :robot_face:. Maximum length is 100 characters."
             }
           },
           "additionalProperties": false
