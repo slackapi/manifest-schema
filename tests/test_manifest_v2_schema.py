@@ -82,6 +82,32 @@ class TestManifestV2Schema:
         assert "code_channels" in e.value.absolute_path
 
     @pytest.mark.parametrize(
+        "agent_view,validator",
+        [
+            ({"agent_description": "a" * 301}, "maxLength"),
+            ({"agent_description": "test", "actions": [{"name": "open_settings"}]}, "required"),
+            (
+                {
+                    "agent_description": "test",
+                    "suggested_prompts": [{"title": "Summarize", "message": "Summarize"}] * 5,
+                },
+                "maxItems",
+            ),
+            ({"agent_description": "test", "unexpected_field": True}, "additionalProperties"),
+        ],
+    )
+    def test_invalid_agent_view(self, agent_view, validator):
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["features"]["agent_view"] = agent_view
+
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+
+        assert "agent_view" in e.value.absolute_path
+        assert e.value.validator == validator
+
+    @pytest.mark.parametrize(
         "assistant_view,validator",
         [
             ({"assistant_description": "a" * 301}, "maxLength"),
