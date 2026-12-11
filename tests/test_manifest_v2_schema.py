@@ -539,3 +539,14 @@ class TestManifestV2Schema:
 
         assert "external_app_management_url" in e.value.absolute_path
         assert e.value.validator == "pattern"
+
+    def test_invalid_managed_app_settings_unknown_property(self):
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["settings"]["managed_app_settings"]["is_install_from_slack_disable"] = True
+
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+
+        assert "managed_app_settings" in e.value.absolute_path
+        assert e.value.validator == "additionalProperties"

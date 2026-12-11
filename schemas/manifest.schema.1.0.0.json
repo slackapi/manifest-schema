@@ -865,6 +865,7 @@
     },
     "app-manifests.v1.settings.managed_app_settings": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
         "external_app_management_url": {
           "type": "string",
