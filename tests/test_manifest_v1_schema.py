@@ -516,3 +516,16 @@ class TestManifestV1Schema:
 
         assert field in e.value.absolute_path
         assert e.value.validator == "enum"
+
+    def test_invalid_managed_app_settings_external_app_management_url(self):
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["settings"]["managed_app_settings"]["external_app_management_url"] = (
+            "http://example.com/apps/A0123456789"
+        )
+
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+
+        assert "external_app_management_url" in e.value.absolute_path
+        assert e.value.validator == "pattern"
