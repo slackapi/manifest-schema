@@ -334,6 +334,41 @@ class TestManifestV2Schema:
 
         assert "is_enterprise_managed_auth_supported" in e.value.absolute_path
 
+    @pytest.mark.parametrize("field", ["bot_events", "user_events"])
+    def test_event_subscriptions_suggested_events(self, field):
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        event = schema["definitions"]["app-manifests.v1.settings.event_subscriptions.event"]
+        manifest["settings"]["event_subscriptions"] = {field: event["examples"]}
+
+        try:
+            validate(manifest, schema)
+        except ValidationError as e:
+            assert False, f"validation failed: {e}"
+
+    @pytest.mark.parametrize("field", ["bot_events", "user_events"])
+    def test_event_subscriptions_unlisted_event(self, field):
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["settings"]["event_subscriptions"] = {field: ["a_newer_event"]}
+
+        try:
+            validate(manifest, schema)
+        except ValidationError as e:
+            assert False, f"validation failed: {e}"
+
+    @pytest.mark.parametrize("field", ["bot_events", "user_events"])
+    def test_invalid_event_subscriptions_event(self, field):
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["settings"]["event_subscriptions"] = {field: ["a" * 51]}
+
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+
+        assert field in e.value.absolute_path
+        assert e.value.validator == "maxLength"
+
     @pytest.mark.parametrize("key,count", [("functions", 251), ("workflows", 101)])
     def test_invalid_function_and_workflow_limits(self, key, count):
         schema = get_json("schemas/manifest.schema.2.0.0.json")
