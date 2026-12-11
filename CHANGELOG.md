@@ -1,5 +1,11 @@
 # manifest-schema
 
+## 0.8.1
+
+### Patch Changes
+
+- c13fd4c: Accept an array of blocks as an event choice value in the v1 manifest schema, matching what Slack accepts
+
 ## 0.8.0
 
 ### Minor Changes
