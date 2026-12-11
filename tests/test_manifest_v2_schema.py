@@ -281,6 +281,49 @@ class TestManifestV2Schema:
         assert feature in e.value.absolute_path
         assert e.value.validator == validator
 
+    @pytest.mark.parametrize(
+        "field,scope",
+        [
+            ("bot", "bot_scope"),
+            ("bot_optional", "bot_scope"),
+            ("user", "user_scope"),
+            ("user_optional", "user_scope"),
+        ],
+    )
+    def test_oauth_config_suggested_scopes(self, field, scope):
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        scopes = schema["definitions"][f"app-manifests.v1.oauth_config.scopes.{scope}"]
+        manifest["oauth_config"]["scopes"] = {field: scopes["examples"]}
+
+        try:
+            validate(manifest, schema)
+        except ValidationError as e:
+            assert False, f"validation failed: {e}"
+
+    @pytest.mark.parametrize("field", ["bot", "bot_optional", "user", "user_optional"])
+    def test_oauth_config_unlisted_scope(self, field):
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["oauth_config"]["scopes"] = {field: ["newer:read"]}
+
+        try:
+            validate(manifest, schema)
+        except ValidationError as e:
+            assert False, f"validation failed: {e}"
+
+    @pytest.mark.parametrize("field", ["bot", "bot_optional", "user", "user_optional"])
+    def test_invalid_oauth_config_scope(self, field):
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["oauth_config"]["scopes"] = {field: ["a" * 51]}
+
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+
+        assert field in e.value.absolute_path
+        assert e.value.validator == "maxLength"
+
     def test_invalid_oauth_config_enterprise_managed_auth(self):
         schema = get_json("schemas/manifest.schema.2.0.0.json")
         manifest = get_json("tests/manifests/v2/manifest.valid.json")
