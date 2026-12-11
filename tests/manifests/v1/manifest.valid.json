@@ -8,6 +8,21 @@
     "name": "Bolt Template App"
   },
   "features": {
+    "agent_view": {
+      "agent_description": "A sample agent that demonstrates agent_view manifest settings.",
+      "suggested_prompts": [
+        {
+          "title": "Summarize this thread",
+          "message": "Please summarize the conversation."
+        }
+      ],
+      "actions": [
+        {
+          "name": "open_settings",
+          "description": "Open the agent settings panel."
+        }
+      ]
+    },
     "app_home": {
       "agent_tasks_enabled": false,
       "home_tab_enabled": true,
