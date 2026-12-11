@@ -863,6 +863,22 @@
       },
       "description": "A subgroup of settings that describe interactivity configuration for the app."
     },
+    "app-manifests.v1.settings.managed_app_settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "external_app_management_url": {
+          "type": "string",
+          "pattern": "^https:\\/\\/",
+          "description": "A string containing the full https URL of the managed app's page on the platform that manages it. Slack shows it on the app's settings banner and app card, to send users back to that platform."
+        },
+        "is_install_from_slack_disabled": {
+          "type": "boolean",
+          "description": "A boolean that specifies whether or not the managed app's install buttons are hidden on its app settings page. When true, Slack also hides the app's tokens and credentials and makes its redirect URLs read-only. Refer to managed app settings for details."
+        }
+      },
+      "description": "A subgroup of settings that describe how a managed app installs. Only the manager app can set them, with its user or bot token, and the app's users can't change or remove them."
+    },
     "app-manifests.v1.settings.siws_links": {
       "type": "object",
       "additionalProperties": false,
@@ -895,6 +911,9 @@
         },
         "interactivity": {
           "$ref": "#/definitions/app-manifests.v1.settings.interactivity"
+        },
+        "managed_app_settings": {
+          "$ref": "#/definitions/app-manifests.v1.settings.managed_app_settings"
         },
         "org_deploy_enabled": {
           "type": "boolean",

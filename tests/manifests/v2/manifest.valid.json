@@ -85,6 +85,10 @@
     "interactivity": {
       "is_enabled": true
     },
+    "managed_app_settings": {
+      "external_app_management_url": "https://example.com/apps/A0123456789",
+      "is_install_from_slack_disabled": true
+    },
     "org_deploy_enabled": true,
     "socket_mode_enabled": true,
     "token_rotation_enabled": false
