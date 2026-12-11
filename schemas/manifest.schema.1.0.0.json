@@ -792,6 +792,7 @@
         "metadata.message:read",
         "mpim:history",
         "mpim:read",
+        "mpim:write",
         "mpim:write.topic",
         "pins:read",
         "pins:write",
