@@ -1,6 +1,6 @@
 # Manifest Schema
 
-This project contains publicly availableJSONschemas that define Slack's [`manifest.json` file](https://api.slack.com/future/manifest) file. JSON schemas can be used for a number of tasks but the purpose of this specific schema is to provide developers validation and prediction capabilities while editing `manifest.json` files in IDEs.
+This project contains publicly available JSON schemas that define Slack's [`manifest.json` file](https://docs.slack.dev/reference/app-manifest). JSON schemas can be used for a number of tasks but the purpose of this specific schema is to provide developers validation and prediction capabilities while editing `manifest.json` files in IDEs.
 
 **Guide Outline**:
 
