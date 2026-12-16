@@ -1,5 +1,16 @@
 # manifest-schema
 
+## 0.9.0
+
+### Minor Changes
+
+- 4b1096b: Add `settings.managed_app_settings` to the manifest schema, with `external_app_management_url` and `is_install_from_slack_disabled` for apps a manager app manages
+
+### Patch Changes
+
+- 84b9915: Suggest the Events API event types from the events reference for `settings.event_subscriptions.bot_events` and `user_events`
+- c0d9159: Suggest the bot and user scopes from the scopes reference for `oauth_config.scopes.bot`, `bot_optional`, `user` and `user_optional`
+
 ## 0.8.1
 
 ### Patch Changes
