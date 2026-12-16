@@ -1234,7 +1234,8 @@
         },
         "function_runtime": {
           "type": "string",
-          "description": "A string that indicates the runtime of any functions declared in the manifest. Possible values are remote for a self-hosted app or slack for an app built with the Deno Slack SDK."
+          "description": "A string that indicates the runtime of any functions declared in the manifest. Possible values are remote for a self-hosted app or slack for an app built with the Deno Slack SDK.",
+          "examples": ["remote", "slack"]
         },
         "is_mcp_enabled": {
           "type": "boolean",

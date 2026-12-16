@@ -628,3 +628,27 @@ class TestManifestV2Schema:
 
         assert "managed_app_settings" in e.value.absolute_path
         assert e.value.validator == "additionalProperties"
+
+    @pytest.mark.parametrize("runtime", ["remote", "slack"])
+    def test_settings_function_runtime_suggested_runtimes(self, runtime):
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        settings_schema = schema["definitions"]["app-manifests.v1.settings.schema"]
+        manifest["settings"]["function_runtime"] = runtime
+
+        try:
+            validate(manifest, schema)
+        except ValidationError as e:
+            assert False, f"validation failed: {e}"
+
+        assert runtime in settings_schema["properties"]["function_runtime"]["examples"]
+
+    def test_settings_function_runtime_unlisted_runtime(self):
+        schema = get_json("schemas/manifest.schema.2.0.0.json")
+        manifest = get_json("tests/manifests/v2/manifest.valid.json")
+        manifest["settings"]["function_runtime"] = "a_newer_runtime"
+
+        try:
+            validate(manifest, schema)
+        except ValidationError as e:
+            assert False, f"validation failed: {e}"
