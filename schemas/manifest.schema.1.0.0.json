@@ -70,7 +70,8 @@
           "type": "integer"
         },
         "minor_version": {
-          "type": "integer"
+          "type": "integer",
+          "examples": [1]
         }
       }
     },

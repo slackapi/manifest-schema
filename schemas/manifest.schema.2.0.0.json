@@ -70,7 +70,8 @@
         },
         "minor_version": {
           "type": "integer",
-          "description": "An integer that specifies the minor version of the manifest schema to target."
+          "description": "An integer that specifies the minor version of the manifest schema to target.",
+          "examples": [1]
         }
       },
       "description": "A group of settings that describe the manifest",
