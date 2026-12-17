@@ -255,10 +255,7 @@
       "url": "https://example.com/mcp",
       "auth_type": "dynamic_client_registration",
       "description": "Query dashboards and metrics",
-      "icon_emoji": ":bar_chart:",
-      "headers": {
-        "X-Team": "example"
-      }
+      "icon_emoji": ":bar_chart:"
     },
     "local_tools": {
       "url": "http://mcp.example.com/mcp",
