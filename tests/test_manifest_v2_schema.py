@@ -230,12 +230,9 @@ class TestManifestV2Schema:
         except ValidationError as e:
             assert False, f"validation failed: {e}"
 
-    def test_mcp_servers_headers_deprecated(self):
+    def test_invalid_mcp_servers_headers(self):
         schema = get_json("schemas/manifest.schema.2.0.0.json")
         manifest = get_json("tests/manifests/v2/manifest.valid.json")
-        server_schema = schema["definitions"]["app-manifests.v1.mcp_servers"]["patternProperties"][
-            r"^[a-zA-Z0-9\s_-]{1,25}$"
-        ]
         manifest["mcp_servers"] = {
             "dashboards": {
                 "url": "https://example.com/mcp",
@@ -244,12 +241,12 @@ class TestManifestV2Schema:
             }
         }
 
-        try:
+        with pytest.raises(ValidationError) as e:
             validate(manifest, schema)
-        except ValidationError as e:
-            assert False, f"validation failed: {e}"
 
-        assert server_schema["properties"]["headers"]["deprecated"] is True
+        assert list(e.value.absolute_path) == ["mcp_servers", "dashboards"]
+        assert e.value.validator == "additionalProperties"
+        assert "'headers' was unexpected" in e.value.message
 
     @pytest.mark.parametrize(
         "feature,value,validator",
