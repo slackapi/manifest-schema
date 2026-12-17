@@ -2033,7 +2033,8 @@
                   "type": "string"
                 }
               },
-              "description": "An object of HTTP headers to send with requests to the MCP server."
+              "description": "An object of HTTP headers to send with requests to the MCP server.",
+              "deprecated": true
             },
             "auth_provider_key": {
               "type": "string",
