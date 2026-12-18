@@ -1,5 +1,12 @@
 # manifest-schema
 
+## 0.9.1
+
+### Patch Changes
+
+- c00d159: Suggest the minor version from the app manifest reference for `_metadata.minor_version`
+- 040b75b: Suggest the function runtimes from the app manifest reference for `settings.function_runtime`
+
 ## 0.9.0
 
 ### Minor Changes
