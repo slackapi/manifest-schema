@@ -232,6 +232,24 @@ class TestManifestV1Schema:
         except ValidationError as e:
             assert False, f"validation failed: {e}"
 
+    def test_invalid_mcp_servers_headers(self):
+        schema = get_json("schemas/manifest.schema.1.0.0.json")
+        manifest = get_json("tests/manifests/v1/manifest.valid.json")
+        manifest["mcp_servers"] = {
+            "dashboards": {
+                "url": "https://example.com/mcp",
+                "auth_type": "no_auth",
+                "headers": {"X-Team": "example"},
+            }
+        }
+
+        with pytest.raises(ValidationError) as e:
+            validate(manifest, schema)
+
+        assert list(e.value.absolute_path) == ["mcp_servers", "dashboards"]
+        assert e.value.validator == "additionalProperties"
+        assert "'headers' was unexpected" in e.value.message
+
     @pytest.mark.parametrize(
         "feature,value,validator",
         [
